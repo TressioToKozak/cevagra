@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import sys
 import tempfile
+import sqlite3
+from contextlib import closing
 from threading import Thread
 import secrets
 import unittest
@@ -37,7 +39,7 @@ class AdminDataTests(unittest.TestCase):
         self.old={'id':'old','name':'Existing','email':'old@example.com','score':850,'verification':'server-v1','hidden':False,'accuracy':94,'minigameScores':{'picking':90}}
         with connect(self.db) as db:
             db.execute('INSERT INTO runs VALUES (?,?)',('old',json.dumps(self.old)))
-            db.execute("INSERT INTO statistics_visits VALUES ('visit',1234)")
+            db.execute("INSERT INTO statistics_visits (id, play_ms) VALUES ('visit',1234)")
             db.execute("INSERT INTO statistics_runs VALUES ('old','Existing','old@example.com')")
 
     def post(self,path,data):
@@ -74,13 +76,30 @@ class AdminDataTests(unittest.TestCase):
         self.assert_status(400,lambda:self.get('backups?kind=other'))
         self.assertEqual(self.get('results')['statistics']['games'],1,'leaderboard imports do not invent played games')
 
+    def test_migration_preserves_visits_without_device_information(self):
+        path = Path(self.temp.name) / 'legacy.sqlite3'
+        with closing(sqlite3.connect(path)) as db, db:
+            db.execute("CREATE TABLE statistics_visits (id TEXT PRIMARY KEY, play_ms INTEGER NOT NULL DEFAULT 0)")
+            db.execute("INSERT INTO statistics_visits VALUES ('legacy', 1234)")
+        with closing(connect(path)) as db:
+            self.assertEqual(db.execute('SELECT id, play_ms, device FROM statistics_visits').fetchall(),
+                             [('legacy', 1234, 'unknown')])
+            stats = statistics(db)
+            self.assertEqual((stats['visits'], stats['playMs'], stats['mobileVisits'], stats['desktopVisits']),
+                             (1, 1234, 0, 0))
+
     def test_statistics_import_reset_restore_and_midnight(self):
+        with connect(self.db) as db:
+            db.executemany('INSERT INTO statistics_visits (id, device) VALUES (?, ?)',
+                           [('phone-1','mobile'), ('phone-2','mobile'), ('computer','desktop')])
         original=self.get('results')['statistics'];self.assertEqual(original['games'],1)
+        self.assertEqual((original['visits'], original['mobileVisits'], original['desktopVisits']), (4, 2, 1))
         reset=self.post('statistics/reset',{'confirmation':'RESET'})
         for _ in range(2):
             current=self.get('results');self.assertEqual(current['statistics']['games'],0);self.assertEqual(current['statistics']['visits'],0);self.assertEqual(len(current['runs']),1)
         file=self.server.statistics_backups.directory/reset['backup']
         self.assertEqual(archive_data(file.read_bytes(),'statistics')['playMs'],1234)
+        self.assertEqual(archive_data(file.read_bytes(),'statistics')['mobileVisits'],2)
         self.post('import',{**self.upload('statistics',original),'confirmation':'REPLACE'})
         self.assertEqual(self.get('results')['statistics'],original)
         with connect(self.db) as db:
@@ -100,7 +119,7 @@ class AdminDataTests(unittest.TestCase):
             self.assert_status(503,lambda:self.post('statistics/reset',{'confirmation':'RESET'}))
             stats=self.get('results')['statistics']
             self.assert_status(503,lambda:self.post('import',{**self.upload('statistics',stats),'confirmation':'REPLACE'}))
-        invalids=[{'kind':'leaderboard','file':'bad'},self.upload('leaderboard',[{'name':'No','email':'n@example.com','score':1001}]),self.upload('statistics',{'visits':0,'playMs':-1,'games':0,'players':[]})]
+        invalids=[{'kind':'leaderboard','file':'bad'},self.upload('leaderboard',[{'name':'No','email':'n@example.com','score':1001}]),self.upload('statistics',{'visits':0,'playMs':-1,'games':0,'players':[]}),self.upload('statistics',{'visits':1,'mobileVisits':1,'desktopVisits':1,'playMs':0,'games':0,'players':[]})]
         for upload in invalids:self.assert_status(400,lambda upload=upload:self.post('import',{**upload,'confirmation':'REPLACE'}))
         self.assertEqual(self.get('results')['runs'],[self.old]);self.assertEqual(self.get('results')['statistics']['games'],1)
 

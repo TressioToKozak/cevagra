@@ -12,7 +12,7 @@
 -->
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Competition Results | Christmas Logistics Challenge</title><link rel="stylesheet" href="../panel.css?v=83"><script type="module" src="../panel.js?v=83"></script><link rel="icon" type="image/svg+xml" href="../assets/results/icons/challenges.svg">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Competition Results | Christmas Logistics Challenge</title><link rel="stylesheet" href="../panel.css?v=85"><script type="module" src="../panel.js?v=85"></script><link rel="icon" type="image/svg+xml" href="../assets/results/icons/challenges.svg">
 </head>
 <body><section id="login-screen" class="login-screen"><form id="login-form" class="login-card"><p class="eyebrow">COMPETITION CONTROL</p><h1>Panel <span>sign in.</span></h1><p class="intro">Sign in to manage competition results.</p><label for="username">Username</label><input id="username" name="username" autocomplete="username" required maxlength="100"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="200"><p id="login-error" role="alert"></p><button id="sign-in" type="submit">Sign in</button></form></section><main id="panel-screen" hidden>
 <header class="brand-bar"><div class="brand-actions"><span>CHRISTMAS LOGISTICS CHALLENGE</span><a id="open-tests" class="panel-link" href="../test/">Test</a><button id="logout" type="button">Sign out</button></div></header>
@@ -24,8 +24,10 @@
 <dialog id="statistics-dialog" aria-labelledby="statistics-title"><section class="statistics" aria-label="Competition statistics">
 <div class="statistics-heading"><h2 id="statistics-title">Statistics</h2><button type="button" id="close-statistics" aria-label="Close statistics">×</button></div>
 <div class="statistics-grid">
-<article class="stat-card"><span>Total visits</span><strong id="stat-visits">—</strong></article>
+<article class="stat-card"><span>Total visits</span><strong id="stat-visits">—</strong><small id="stat-unclassified-visits" hidden></small></article>
 <article class="stat-card"><span>Total play time</span><strong id="stat-time">—</strong></article>
+<article class="stat-card"><span>Mobile visits</span><strong id="stat-mobile-visits">—</strong></article>
+<article class="stat-card"><span>Computer visits</span><strong id="stat-desktop-visits">—</strong></article>
 <article class="stat-card"><span>Completed games</span><strong id="stat-games">—</strong></article>
 <article class="stat-card stat-player"><span>Most active player</span><strong id="stat-player">—</strong><small id="stat-player-detail"></small></article>
 </div><div class="toolbar statistics-tools"><button id="export-statistics" type="button">Export Excel</button><button id="upload-statistics" type="button">Upload Statistics</button><button id="statistics-backups" type="button">BackUps</button><button id="reset-statistics" type="button" class="danger">Reset</button></div><p id="statistics-status" role="status" aria-live="polite"></p></section></dialog>

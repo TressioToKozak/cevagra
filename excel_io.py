@@ -42,7 +42,16 @@ def export_book(kind, data):
             for run in data
         ]
         return table_book(headers, rows, kind, data)
-    return table_book(['Metric','Value','Email','Completed games'], [['Visits',data['visits']],['Play time (ms)',data['playMs']],['Completed games',data['games']],['Since',data.get('since','')]]+[['Player',p['name'],p['email'],p['count']] for p in data.get('players',[])],kind,data)
+    metrics = [
+        ['Visits', data['visits']],
+        ['Mobile visits', data.get('mobileVisits', 0)],
+        ['Computer visits', data.get('desktopVisits', 0)],
+        ['Play time (ms)', data['playMs']],
+        ['Completed games', data['games']],
+        ['Since', data.get('since', '')],
+    ]
+    players = [['Player', p['name'], p['email'], p['count']] for p in data.get('players', [])]
+    return table_book(['Metric', 'Value', 'Email', 'Completed games'], metrics + players, kind, data)
 
 
 def open_book(payload):
