@@ -15,13 +15,16 @@ function showLogin(message=''){refreshSequence++;rows=[];page=0;departmentStatis
 async function request(path,{body,blob=false}={}){const response=await fetch(new URL(path,api),{cache:'no-store',...(body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(20000)});if(response.status===401){showLogin('Your session has expired. Please sign in again.');throw Error('Sign in required.');}if(!response.ok){let message='The server could not complete this request.';try{message=(await response.json()).error||message;}catch{}throw Error(message);}return blob?response.blob():response.json();}
 function renderStatistics(){
   const s=statistics;
-  const mobile=s?.mobileVisits??0,desktop=s?.desktopVisits??0;
+  const mobile=s?.mobileVisits,desktop=s?.desktopVisits;
+  const hasDeviceCounts=Number.isInteger(mobile)&&Number.isInteger(desktop);
   $('stat-visits').textContent=s?number.format(s.visits):'—';
-  $('stat-mobile-visits').textContent=s?number.format(mobile):'—';
-  $('stat-desktop-visits').textContent=s?number.format(desktop):'—';
-  const unclassified=(s?.visits??0)-mobile-desktop;
-  $('stat-unclassified-visits').hidden=unclassified<=0;
-  $('stat-unclassified-visits').textContent=unclassified>0?`${number.format(unclassified)} without device information`:'';
+  $('stat-mobile-visits').textContent=hasDeviceCounts?number.format(mobile):'—';
+  $('stat-desktop-visits').textContent=hasDeviceCounts?number.format(desktop):'—';
+  const unclassified=hasDeviceCounts?s.visits-mobile-desktop:0;
+  const deviceNote=s&&!hasDeviceCounts?'Device breakdown unavailable from the server':
+    unclassified>0?`${number.format(unclassified)} without device information`:'';
+  $('stat-unclassified-visits').hidden=!deviceNote;
+  $('stat-unclassified-visits').textContent=deviceNote;
   $('stat-games').textContent=s?number.format(s.games):'—';
   const seconds=Math.floor((s?.playMs||0)/1000);
   $('stat-time').textContent=s?`${Math.floor(seconds/3600)}h ${Math.floor(seconds%3600/60)}m ${seconds%60}s`:'—';
