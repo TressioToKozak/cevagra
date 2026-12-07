@@ -18,7 +18,7 @@ const assert=require('node:assert/strict');const{chromium}=require('playwright')
    const images=await page.locator('#minigame-root img').evaluateAll(nodes=>Promise.all(nodes.map(n=>n.decode().then(()=>n.complete&&n.naturalWidth>0))));assert(images.every(Boolean));
    for(const button of await page.locator('.lock-answer,[data-action]').all()){const r=await button.boundingBox();assert(r&&r.bottom!==null&&r.y+r.height<=height+1,`${id} confirmation fits`);}
    await page.screenshot({path:`/tmp/ceva-${id}-${width}.png`});
-   if(id==='memory'){await require('./check-memory-logo.cjs')(page);await page.evaluate(()=>qa.active.hide());assert(await page.locator('.instruction-card').isVisible(),'Selection restores its instructions');assert.equal(await page.locator('[data-remember-gift]').count(),0);assert.equal(await page.locator('[data-gift]').count(),8);await page.screenshot({path:`/tmp/ceva-memory-select-${width}.png`});}
+   if(id==='memory'){await page.evaluate(()=>qa.active.hide());assert(await page.locator('.instruction-card').isVisible(),'Selection restores its instructions');assert.equal(await page.locator('[data-remember-gift]').count(),0);assert.equal(await page.locator('[data-gift]').count(),8);await page.screenshot({path:`/tmp/ceva-memory-select-${width}.png`});}
    if(id==='picking'){await page.evaluate(()=>{qa.active.index=9;qa.active.draw();});const late=await page.locator('[data-sku]').evaluateAll(nodes=>nodes.every(n=>{const r=n.getBoundingClientRect();return r.bottom<=innerHeight&&r.right<=innerWidth;}));assert(late,'late-round six-card layouts fit');await page.screenshot({path:`/tmp/ceva-${id}-late-${width}.png`});}
    console.log(`${id}: ${width}x${height} fit and asset decode passed.`);
   }

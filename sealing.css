@@ -50,7 +50,7 @@
 
 .seal-ribbon{inset:0;width:100%;height:100%;z-index:3;background:none;clip-path:none;box-shadow:none;pointer-events:none;overflow:visible}
 
-/* Supplied CEVA textures. Each side image is one complete nine-carton wall. */
+/* Each side image is one complete nine-carton wall. */
 .seal-workspace{--load-height:calc(var(--load-size)*1.125);--pallet-size:calc(var(--load-size)*1.06);--pallet-height:calc(var(--pallet-size)*.15625)}
 .seal-stack,.seal-face,.seal-top{transform-origin:50% 50%}
 .seal-face{border:0;background:#a87541;box-shadow:none;filter:none}
@@ -92,5 +92,5 @@
 .seal-grip{top:51.5%;background:transparent;border:1px solid transparent;box-shadow:none;color:transparent}
 .seal-roll.is-held .seal-grip{background:transparent;border-color:#ffe1a3;box-shadow:0 0 14px #ffd77899}
 .seal-warning .seal-grip{background:transparent;border-color:#ff4863;box-shadow:0 0 15px #ff365388}
-/* Keep the existing completion seal on the wooden base, away from carton logos. */
+/* Keep the existing completion seal on the wooden base. */
 .seal-finish-stamp{top:calc(100% + var(--pallet-height)*.25);bottom:auto;left:22%;right:22%;padding:2px;font-size:clamp(8px,2cqh,12px);letter-spacing:.06em}

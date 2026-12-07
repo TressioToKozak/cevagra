@@ -4,7 +4,7 @@ This pack contains **separate transparent PNG assets** for the Memory Challenge 
 
 ## What is included
 ### scene/
-- `memory_conveyor_platform.png` — main festive conveyor display platform with corrected **CEVA LOGISTICS** branding.
+- `memory_conveyor_platform.png` — main festive conveyor display platform.
 
 ### ui/
 - `phase1_instruction_banner.png` — full banner for the memorize phase.
