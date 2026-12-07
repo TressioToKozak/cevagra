@@ -1,3 +1,4 @@
+import {artUrl} from "./art-url.js?v=82";
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 // Continuous coverage is earned only where film actually passes during rotation.
 export class SealSimulation {
@@ -70,7 +71,7 @@ export function createPalletSealing(Base){return class PalletSealing extends Bas
     const art='assets/pallet-sealing/';
     const ribbonId=`seal-ribbon-${++ribbonSequence}`;
     const sides=['front','right','back','left'];
-    const faces=sides.map((side,index)=>`<div class="seal-face seal-face-${side}"><div class="seal-cartons"><img class="seal-carton-wall" src="${art}cartons-side-${index+1}.png" alt="Nine cartons, ${side} wall" draggable="false"></div><div class="seal-film"></div><div class="seal-overwrap" aria-hidden="true"></div><span class="seal-finish-stamp">✓ SEALED</span></div>`).join('');
+    const faces=sides.map((side,index)=>`<div class="seal-face seal-face-${side}"><div class="seal-cartons"><img class="seal-carton-wall" src="${artUrl(`${art}cartons-side-${index+1}.png`)}" alt="Nine cartons, ${side} wall" draggable="false"></div><div class="seal-film"></div><div class="seal-overwrap" aria-hidden="true"></div><span class="seal-finish-stamp">✓ SEALED</span></div>`).join('');
     const blocks=[-.43,0,.43].flatMap(z=>[0,43,86].map(x=>`<div class="seal-pallet-block" style="left:${x}%;transform:translateZ(calc(var(--pallet-size)*${z}))">${sides.map(side=>`<i class="seal-block-${side}"></i>`).join('')}</div>`)).join('');
     const pallet=`<div class="seal-pallet" aria-hidden="true">${sides.map(side=>`<div class="seal-pallet-face seal-pallet-${side}"></div>`).join('')}<div class="seal-pallet-deck"></div><div class="seal-pallet-bottom"></div>${blocks}</div>`;
     this.root.innerHTML=`<section class="seal-layout" aria-label="Pallet sealing"><div class="seal-arena">

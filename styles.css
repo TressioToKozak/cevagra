@@ -254,7 +254,7 @@ dialog.leaderboard-modal::backdrop{background:#020a13b8;backdrop-filter:blur(5px
 .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 body.menu-active{background:#061426}
 body.menu-active #app{height:100dvh;padding:0;overflow:hidden}
-.menu-screen{position:relative;width:100%;height:100%;overflow:hidden;background:#07172a url("assets/menu/background.webp") center center/cover no-repeat;color:#f7f8fb}
+.menu-screen{position:relative;width:100%;height:100%;overflow:hidden;background:#07172a url("assets/menu/background.webp?v=82") center center/cover no-repeat;color:#f7f8fb}
 .menu-screen:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 46%,#06172b0a 58%,#06172b30 100%)}
 .menu-content{position:absolute;z-index:1;top:17%;left:55%;width:min(29vw,520px);display:flex;flex-direction:column;align-items:center;text-align:center}
 .menu-content h1{margin:0;color:#f5f6f8;font-family:"Arial Narrow","Roboto Condensed",Impact,Haettenschweiler,sans-serif;font-weight:900;line-height:.98;text-transform:uppercase;text-shadow:0 3px 10px #0008}
@@ -384,7 +384,7 @@ body.menu-active #app{height:100dvh;padding:0;overflow:hidden}
 
 /* Final competition results — isolated from gameplay and leaderboard styles. */
 /* Mission report: real content flows in Grid; no text-bearing panel artwork. */
-body.results-active{background:#03101d url("assets/results/background/results-background.webp") center/cover no-repeat}
+body.results-active{background:#03101d url("assets/results/background/results-background.webp?v=82") center/cover no-repeat}
 body.results-active:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,#031322de,#031322a8 55%,#03132266)}
 body.results-active #app{padding:clamp(18px,3vh,36px) clamp(24px,4vw,76px)}
 .results-screen{position:relative;width:min(100%,1600px);height:100%;margin:auto;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(12px,2vh,24px);color:#f5f8fc;font-family:var(--sans)}
@@ -696,7 +696,7 @@ body.results-active #app{padding:clamp(18px,3vh,36px) clamp(24px,4vw,76px)}
 
 /* Untimed preparation and briefings share the existing warehouse identity. */
 /* Reusable mission HUD, composed over each original warehouse scene. */
-.warehouse-gate{--gate-background:url("assets/menu/background.webp");position:absolute;inset:0;display:flex;align-items:center;background:linear-gradient(90deg,#031322f5 0%,#031322e8 29%,#0313229c 47%,#03132220 76%,transparent 100%),var(--gate-background) center/cover no-repeat}
+.warehouse-gate{--gate-background:url("assets/menu/background.webp?v=82");position:absolute;inset:0;display:flex;align-items:center;background:linear-gradient(90deg,#031322f5 0%,#031322e8 29%,#0313229c 47%,#03132220 76%,transparent 100%),var(--gate-background) center/cover no-repeat}
 .gate-panel{position:relative;width:min(780px,56vw);padding:48px 56px 38px;margin-left:clamp(12px,2vw,40px);border:0;background:none;box-shadow:none;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:24px;isolation:isolate}
 .mission-frame{animation:hudActivate .5s ease-out}.mission-identification,.mission-heading,.mission-copy,.briefing-facts{animation:hudContent .5s ease-out}.mission-heading{animation-delay:.05s;animation-duration:.45s;animation-fill-mode:backwards}.mission-copy,.briefing-facts{animation-delay:.1s;animation-duration:.4s;animation-fill-mode:backwards}.mission-progress .current{animation:missionCurrent .5s ease-out}.mission-action:after{content:"";display:block;height:1px;background:linear-gradient(90deg,#f1c76e,transparent);animation:hudActivate .5s ease-out;pointer-events:none}
 @keyframes hudActivate{from{opacity:.1}to{opacity:.65}}@keyframes hudContent{from{opacity:.45}to{opacity:1}}@keyframes missionCurrent{from{box-shadow:none}to{box-shadow:0 0 10px #f3b849a0}}
