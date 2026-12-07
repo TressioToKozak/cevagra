@@ -50,7 +50,7 @@ def leaderboard_rows(table):
 
 def statistics_rows(table):
     if not table or [str(x).strip().casefold() for x in table[0][:2]]!=['metric','value']: raise ValueError('Required statistics columns: Metric, Value, Email, Completed games.')
-    value={'players':[]}; keys={'visits':'visits','play time (ms)':'playMs','completed games':'games','since':'since'}
+    value={'players':[]}; keys={'visits':'visits','mobile visits':'mobileVisits','computer visits':'desktopVisits','play time (ms)':'playMs','completed games':'games','since':'since'}
     for row in table[1:]:
         label=str(row[0]).strip().casefold(); v=row[1] if len(row)>1 else ''
         if label=='player':
@@ -67,6 +67,8 @@ def statistics_rows(table):
             else: value[key]=integer(v,10**15 if key=='playMs' else 10**12)
         else: raise ValueError('Unknown statistics metric.')
     if not {'visits','playMs','games'}<=value.keys(): raise ValueError('Missing statistics metrics.')
+    if value.get('mobileVisits', 0) + value.get('desktopVisits', 0) > value['visits']:
+        raise ValueError('Device visits exceed total visits.')
     if sum(p['count'] for p in value['players'])>value['games']: raise ValueError('Player completions exceed total games.')
     ids=[(p['email'] or p['name']).casefold() for p in value['players']]
     if len(ids)!=len(set(ids)): raise ValueError('Duplicate statistics player.')

@@ -81,10 +81,15 @@ def connect(path):
                 db.execute('CREATE TABLE IF NOT EXISTS runs (id TEXT PRIMARY KEY, payload TEXT NOT NULL)')
                 db.execute('CREATE TABLE IF NOT EXISTS deleted_runs (id TEXT PRIMARY KEY)')
                 db.execute('CREATE TABLE IF NOT EXISTS panel_sessions (token_hash TEXT PRIMARY KEY, expires REAL NOT NULL)')
-                db.execute('CREATE TABLE IF NOT EXISTS statistics_visits (id TEXT PRIMARY KEY, play_ms INTEGER NOT NULL DEFAULT 0)')
+                db.execute("""CREATE TABLE IF NOT EXISTS statistics_visits (
+                    id TEXT PRIMARY KEY, play_ms INTEGER NOT NULL DEFAULT 0,
+                    device TEXT NOT NULL DEFAULT 'unknown'
+                )""")
                 db.execute('CREATE TABLE IF NOT EXISTS statistics_runs (id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL)')
                 db.execute('CREATE TABLE IF NOT EXISTS statistics_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
                 db.execute("INSERT OR IGNORE INTO statistics_meta VALUES ('since', ?)", (time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),))
+                if not any(column[1] == 'device' for column in db.execute('PRAGMA table_info(statistics_visits)')):
+                    db.execute("ALTER TABLE statistics_visits ADD COLUMN device TEXT NOT NULL DEFAULT 'unknown'")
                 db.executescript(SCHEMA)
                 if not db.execute("SELECT 1 FROM statistics_meta WHERE key='statistics_seeded_v1'").fetchone():
                     rows = [json.loads(r[0]) for r in db.execute('SELECT payload FROM runs')]

@@ -6,7 +6,12 @@ import time
 def snapshot(db):
     row = db.execute("SELECT value FROM statistics_meta WHERE key='admin_baseline'").fetchone()
     base = json.loads(row[0]) if row else {}
-    visits, play_ms = db.execute('SELECT COUNT(*),COALESCE(SUM(play_ms),0) FROM statistics_visits').fetchone()
+    visits, play_ms, mobile_visits, desktop_visits = db.execute('''
+        SELECT COUNT(*), COALESCE(SUM(play_ms), 0),
+            COUNT(CASE WHEN device = 'mobile' THEN 1 END),
+            COUNT(CASE WHEN device = 'desktop' THEN 1 END)
+        FROM statistics_visits
+    ''').fetchone()
     games = db.execute('SELECT COUNT(*) FROM statistics_runs').fetchone()[0]
     players = {}
     for player in base.get('players', []):
@@ -19,7 +24,16 @@ def snapshot(db):
             player['count'] += 1
     ordered = sorted(players.values(), key=lambda p: (-p['count'], p['name']))
     since = db.execute("SELECT value FROM statistics_meta WHERE key='since'").fetchone()
-    return {'visits': base.get('visits', 0)+visits, 'playMs': base.get('playMs', 0)+play_ms, 'games': base.get('games', 0)+games, 'players': ordered, 'topPlayer': ordered[0] if ordered else None, 'since': since[0] if since else ''}
+    return {
+        'visits': base.get('visits', 0) + visits,
+        'mobileVisits': base.get('mobileVisits', 0) + mobile_visits,
+        'desktopVisits': base.get('desktopVisits', 0) + desktop_visits,
+        'playMs': base.get('playMs', 0) + play_ms,
+        'games': base.get('games', 0) + games,
+        'players': ordered,
+        'topPlayer': ordered[0] if ordered else None,
+        'since': since[0] if since else '',
+    }
 
 
 def replace(db, value):
