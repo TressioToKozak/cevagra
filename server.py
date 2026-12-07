@@ -215,7 +215,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if route == '/api/panel/results':
                     self.reply(200, {'runs': rows, 'statistics': stats, 'departmentStatistics': department_statistics(rows)})
                 else:
-                    self.reply(200, {'runs': [{key: value for key, value in row.items() if key not in {'email', 'playerEmail', 'runSeed', 'department'}} for row in rows if row.get('verification') in {'server-v1', 'admin-import'} and not row.get('hidden', False)], 'deleted': deleted})
+                    self.reply(200, {'runs': [{key: value for key, value in row.items() if key not in {'email', 'playerEmail', 'runSeed'}} for row in rows if row.get('verification') in {'server-v1', 'admin-import'} and not row.get('hidden', False)], 'deleted': deleted})
             except sqlite3.Error:
                 self.reply(503, {'error': 'Database unavailable'})
             return

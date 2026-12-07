@@ -36,7 +36,7 @@ const ageStage=(db,id,seconds)=>execFileSync('python3',['-c',"import sqlite3,jso
  assert.equal((await post('/api/game/finish',{gameId:game.id,score:1000},cookie)).status,400);
  const finish=await post('/api/game/finish',{gameId:game.id},cookie);assert.equal(finish.status,200);const run=(await finish.json()).run;assert.equal(run.score,0);assert.equal(run.verification,'server-v1');assert.equal(run.id,game.id);assert.equal(run.department,'Office');
  const again=(await (await post('/api/game/finish',{gameId:game.id},cookie)).json()).run;assert.equal(again.id,run.id);assert.equal(query(f.db,'SELECT COUNT(*) FROM runs')[0][0],1,'Final submission is idempotent');
- const board=await (await fetch(f.origin+'/api/leaderboard')).json();assert.equal(board.runs.length,1);assert(!('email'in board.runs[0]));assert(!('runSeed'in board.runs[0]));assert(!('department'in board.runs[0]));
+ const board=await (await fetch(f.origin+'/api/leaderboard')).json();assert.equal(board.runs.length,1);assert(!('email'in board.runs[0]));assert(!('runSeed'in board.runs[0]));assert.equal(board.runs[0].department,'Office');assert(!('departmentStatistics' in board));
  const stats=await (await fetch(f.origin+'/api/panel/results',{headers:{Cookie:admin}})).json();assert.equal(stats.statistics.games,1);assert.equal(stats.runs[0].department,'Office');assert.equal(stats.departmentStatistics.departments.find(row=>row.department==='Office').games,1);
  await post('/api/panel/delete',{confirmation:'DELETE',ids:[game.id]},admin);assert.equal((await post('/api/game/finish',{gameId:game.id},cookie)).status,410,'Deleted results cannot be resurrected');
  assert.equal(query(f.db,'SELECT COUNT(*) FROM statistics_runs')[0][0],1,'Administrative deletion preserves historical statistics');
