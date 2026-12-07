@@ -12,7 +12,7 @@ export async function createGameProtocol(){
    }catch(error){const retryable=!error.status||[408,429,500,502,503,504].includes(error.status);error.retryable=retryable;if(!retryable||attempt===attempts-1)throw error;await new Promise(resolve=>setTimeout(resolve,200*(attempt+1)));}
   }
  };
- protocol.start=async(name,email)=>{const generation=++protocol.generation;if(protocol.stage)clearTimeout(protocol.stage.timer);protocol.failed=false;protocol.game=null;protocol.stage=null;protocol.queue=Promise.resolve();protocol.ending=Promise.resolve();await ensureServerVisit();const game=await request('start',{name,email});if(generation!==protocol.generation)throw Error('Cancelled session');protocol.game=game;return game;};
+ protocol.start=async(name,email,department)=>{const generation=++protocol.generation;if(protocol.stage)clearTimeout(protocol.stage.timer);protocol.failed=false;protocol.game=null;protocol.stage=null;protocol.queue=Promise.resolve();protocol.ending=Promise.resolve();await ensureServerVisit();const game=await request('start',{name,email,department});if(generation!==protocol.generation)throw Error('Cancelled session');protocol.game=game;return game;};
  protocol.begin=async id=>{const gameId=protocol.game.id,generation=protocol.generation;await protocol.ending;await protocol.queue;if(protocol.failed)return;const data=await request('stage',{gameId,id});if(generation!==protocol.generation)throw Error('Cancelled session');protocol.stage={nonce:data.nonce,seq:0,events:[],started:performance.now(),closed:false,gameId,inFlight:null};};
  protocol.flush=()=>{
   const stage=protocol.stage;

@@ -88,7 +88,7 @@ class HTTPConcurrency(unittest.TestCase):
         except urllib.error.HTTPError as error:return error.code,json.load(error)
 
     def start(self):
-        code,data=self.post('/api/game/start',{'name':'Concurrency QA','email':'race@example.test'})
+        code,data=self.post('/api/game/start',{'name':'Concurrency QA','email':'race@example.test','department':'Office'})
         self.assertEqual(code,200,data)
         return data
 

@@ -1,6 +1,6 @@
 import {artUrl} from "./art-url.js?v=82";
-import {createGameProtocol} from './game-protocol.js?v=79';
-import {createGameAnalytics} from './analytics.js?v=79';
+import {createGameProtocol} from './game-protocol.js?v=83';
+import {createGameAnalytics} from './analytics.js?v=83';
 import {startDailyBackups} from "./backup-store.js?v=43";
 import {installEditingCursor} from "./editing-cursor.js?v=74";
 import { CompetitionSettings, LeaderboardManager, SqlLeaderboardStore, leaderboardCsv, normalizeName } from "./storage.js?v=64";
@@ -12,6 +12,12 @@ import { sumScores } from "./scoring.js?v=81";
 import { StageGuard } from "./lifecycle.js?v=23";
 import { assetLoader, ASSET_PRIORITY } from "./asset-loader.js?v=82";
 import { COMMON_ASSETS, GAME_ASSETS, COMPETITION_ASSETS, GAMEPLAY_BACKGROUNDS } from "./asset-manifest.js?v=82";
+
+const DEPARTMENTS = Object.freeze([
+  "Essity Outbound", "Essity Inbound", "Essity VAS",
+  "ResMed Outbound", "ResMed Inbound", "ResMed VAS",
+  "IVC", "Office"
+]);
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const esc=value=>String(value).replace(/[&<>'"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char]));
@@ -67,8 +73,75 @@ export class CompetitionManager {
   clearReturnTimer(){clearTimeout(this.returnTimer);this.returnTimer=null;this.returnDeadline=null;}
   armReturnTimer(milliseconds){this.clearReturnTimer();this.returnDeadline=Date.now()+milliseconds;this.returnState=this.state;this.returnTimer=setTimeout(()=>this.checkReturnTimer(),milliseconds);}
   checkReturnTimer(){if(!this.returnDeadline||Date.now()<this.returnDeadline)return;if(this.state!==this.returnState){this.clearReturnTimer();return;}if(modal.open)modal.close();this.reset();this.landing();}
-  reset(){this.retryingSave=false;protocol?.abandon();this.testMode?.resetPause();this.clearReturnTimer();this.flowSerial++;this.briefingVersion=(this.briefingVersion||0)+1;this.preparedStage?.wrapper.remove();this.preparedStage=null;this.stageReady=false;this.state="menu";this.runId=null;this.cancelScoreAnimation?.();this.cancelScoreAnimation=null;this.stopTimer();this.active?.cleanup();this.effects?.destroy();this.active=null;this.playerName="";this.playerEmail="";this.index=-1;this.scores={};this.results=[];this.totalCorrect=0;this.totalAttempts=0;this.totalMistakes=0;this.transitioning=false;}
-  landing(prefill="") {if(this.testMode)return this.testMode.exit();this.clearReturnTimer();this.state="menu";this.stopTimer();this.active?.cleanup();document.body.classList.remove("results-active");document.body.classList.add("menu-active");this.root.innerHTML=`<section class="menu-screen" aria-labelledby="menu-title"><div class="menu-content"><h1 id="menu-title"><span>CHRISTMAS</span><strong>LOGISTICS CHALLENGE</strong></h1><p class="menu-details">9 GAMES <i>•</i> 3 MINUTES <i>•</i> 1,000 POINTS</p><form class="menu-form" id="start-form" autocomplete="off" novalidate><label class="visually-hidden" for="player-name">Participant name</label><div class="menu-input-wrap"><span aria-hidden="true"></span><input id="player-name" name="competition-participant" maxlength="24" value="${esc(prefill)}" placeholder="Enter your name..." autocomplete="one-time-code" data-lpignore="true" data-form-type="other" spellcheck="false"></div><label class="visually-hidden" for="player-email">Participant email</label><div class="menu-input-wrap menu-email-wrap"><svg class="menu-email-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg><input id="player-email" name="competition-contact" type="email" maxlength="254" placeholder="Enter your email..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" required aria-describedby="name-error"></div><div class="menu-error" id="name-error" aria-live="polite"></div><button class="menu-start" type="submit"><i aria-hidden="true"></i><span>START GAME</span></button><button class="menu-leaderboard" type="button" id="leaderboard-button"><span aria-hidden="true">🏆</span> VIEW LEADERBOARD</button></form></div></section>`;if(protocol?.available===false)this.root.querySelector('.menu-details').textContent='PRACTICE MODE · LOCAL RESULTS ONLY';$("#start-form").onsubmit=event=>{event.preventDefault();const input=$("#player-name"),name=input.value.trim().replace(/\s+/g," ");if(!name){$("#name-error").textContent="Enter a participant name to begin.";return input.focus();}const emailInput=$("#player-email"),email=emailInput.value.trim();emailInput.value=email;if(!email||!emailInput.validity.valid){$("#name-error").textContent="Enter a valid email address to begin.";return emailInput.focus();}this.playerName=name;this.playerEmail=email;this.prepare();};$("#leaderboard-button").onclick=()=>showLeaderboard();this.preloadInBackground();}
+  reset(){this.retryingSave=false;protocol?.abandon();this.testMode?.resetPause();this.clearReturnTimer();this.flowSerial++;this.briefingVersion=(this.briefingVersion||0)+1;this.preparedStage?.wrapper.remove();this.preparedStage=null;this.stageReady=false;this.state="menu";this.runId=null;this.cancelScoreAnimation?.();this.cancelScoreAnimation=null;this.stopTimer();this.active?.cleanup();this.effects?.destroy();this.active=null;this.playerName="";this.playerEmail="";this.playerDepartment="";this.index=-1;this.scores={};this.results=[];this.totalCorrect=0;this.totalAttempts=0;this.totalMistakes=0;this.transitioning=false;}
+  landing(prefill="") {
+    if(this.testMode)return this.testMode.exit();
+    this.clearReturnTimer();
+    this.state="menu";
+    this.stopTimer();
+    this.active?.cleanup();
+    document.body.classList.remove("results-active");
+    document.body.classList.add("menu-active");
+    this.root.innerHTML=`
+      <section class="menu-screen" aria-labelledby="menu-title">
+        <div class="menu-content">
+          <h1 id="menu-title"><span>CHRISTMAS</span><strong>LOGISTICS CHALLENGE</strong></h1>
+          <p class="menu-details">9 GAMES <i>•</i> 3 MINUTES <i>•</i> 1,000 POINTS</p>
+          <form class="menu-form" id="start-form" autocomplete="off" novalidate>
+            <label class="visually-hidden" for="player-name">Participant name</label>
+            <div class="menu-input-wrap">
+              <span aria-hidden="true"></span>
+              <input id="player-name" name="competition-participant" maxlength="24" value="${esc(prefill)}" placeholder="Enter your name..." autocomplete="one-time-code" data-lpignore="true" data-form-type="other" spellcheck="false">
+            </div>
+            <label class="visually-hidden" for="player-email">Participant email</label>
+            <div class="menu-input-wrap menu-email-wrap">
+              <svg class="menu-email-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></svg>
+              <input id="player-email" name="competition-contact" type="email" maxlength="254" placeholder="Enter your email..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" required aria-describedby="name-error">
+            </div>
+            <div class="menu-input-wrap menu-department-wrap">
+              <label class="visually-hidden" for="player-department">Department</label>
+              <select id="player-department" name="department" required aria-describedby="name-error">
+                <option value="" selected disabled>Select department (required)</option>
+                ${DEPARTMENTS.map(department=>`<option value="${department}">${department}</option>`).join("")}
+              </select>
+            </div>
+            <div class="menu-error" id="name-error" aria-live="polite"></div>
+            <button class="menu-start" type="submit"><i aria-hidden="true"></i><span>START GAME</span></button>
+            <button class="menu-leaderboard" type="button" id="leaderboard-button"><span aria-hidden="true">🏆</span> VIEW LEADERBOARD</button>
+          </form>
+        </div>
+      </section>`;
+    if(protocol?.available===false)this.root.querySelector('.menu-details').textContent='PRACTICE MODE · LOCAL RESULTS ONLY';
+
+    $("#start-form").onsubmit=event=>{
+      event.preventDefault();
+      if(this.state!=="menu")return;
+      const nameInput=$("#player-name"),emailInput=$("#player-email"),departmentInput=$("#player-department"),error=$("#name-error");
+      const name=nameInput.value.trim().replace(/\s+/g," ");
+      const email=emailInput.value.trim();
+      const department=departmentInput.value;
+      emailInput.value=email;
+      if(!name){
+        error.textContent="Enter a participant name to begin.";
+        return nameInput.focus();
+      }
+      if(!email||!emailInput.validity.valid){
+        error.textContent="Enter a valid email address to begin.";
+        return emailInput.focus();
+      }
+      if(!DEPARTMENTS.includes(department)){
+        error.textContent="Select a department to begin.";
+        return departmentInput.focus();
+      }
+      error.textContent="";
+      this.playerName=name;
+      this.playerEmail=email;
+      this.playerDepartment=department;
+      this.prepare();
+    };
+    $("#leaderboard-button").onclick=()=>showLeaderboard();
+    this.preloadInBackground();
+  }
   preloadInBackground(){
     this.loader.preload([...COMMON_ASSETS.filter(path=>path.includes("/menu/")),...COMMON_ASSETS.filter(path=>path.includes("/cursor/"))],()=>{},{priority:ASSET_PRIORITY.HIGH}).catch(()=>{});
     if(this.backgroundScheduled)return;this.backgroundScheduled=true;
@@ -86,7 +159,7 @@ export class CompetitionManager {
   }
   async prepareVerified(){
     if(this.state!=='menu')return;this.state='connecting';const serial=++this.flowSerial;
-    try{const plan=await protocol.start(this.playerName,this.playerEmail);if(serial!==this.flowSerial)return;
+    try{const plan=await protocol.start(this.playerName,this.playerEmail,this.playerDepartment);if(serial!==this.flowSerial)return;
       this.stopTimer();this.scores={};this.results=[];this.totalCorrect=0;this.totalAttempts=0;this.totalMistakes=0;this.index=-1;
       this.runId=plan.id;this.runSeed=plan.seed;this.eventId=settings.getEventId();this.startedAt=new Date().toISOString();this.gameConfigs=plan.configs;this.tasks=plan.tasks;document.body.classList.remove('menu-active');this.state='between';this.next();
     }catch{if(serial!==this.flowSerial)return;this.state='menu';const message=this.root.querySelector('#name-error');if(message)message.textContent='The game server is unavailable. Please reconnect and try again.';}
@@ -181,7 +254,7 @@ export class CompetitionManager {
   async finish(){
     if(this.testMode)return this.testMode.exit();
     if(this.state==="results"&&!this.retryingSave)return;this.retryingSave=false;this.state="results";this.stopTimer();this.clearReturnTimer();this.cancelScoreAnimation?.();this.effects?.destroy();
-    let score=sumScores(this.scores);const previousRecord=leaderboard.getHighScore();let accuracy=this.totalAttempts?Math.round(this.totalCorrect/this.totalAttempts*100):0;const timestamp=new Date().toISOString();let run={id:this.runId,name:this.playerName,email:this.playerEmail,normalizedName:normalizeName(this.playerName),score,accuracy,mistakes:this.totalMistakes,averageResponseTime:0,minigameScores:this.scores,timestamp,competitionSeed:this.runSeed,runSeed:this.runSeed,eventId:this.eventId,startedAt:this.startedAt,debugSeed:!!this.debugSeed};
+    let score=sumScores(this.scores);const previousRecord=leaderboard.getHighScore();let accuracy=this.totalAttempts?Math.round(this.totalCorrect/this.totalAttempts*100):0;const timestamp=new Date().toISOString();let run={id:this.runId,name:this.playerName,email:this.playerEmail,department:this.playerDepartment,normalizedName:normalizeName(this.playerName),score,accuracy,mistakes:this.totalMistakes,averageResponseTime:0,minigameScores:this.scores,timestamp,competitionSeed:this.runSeed,runSeed:this.runSeed,eventId:this.eventId,startedAt:this.startedAt,debugSeed:!!this.debugSeed};
     let ranked=false,saveError=null;const finishSerial=this.flowSerial;
     if(protocol?.game){try{run=await protocol.finish();score=run.score;accuracy=run.accuracy;this.totalMistakes=run.mistakes;this.scores=run.minigameScores;leaderboard.store.remote=[...leaderboard.store.remote.filter(r=>r.id!==run.id),run];leaderboard.store.online=true;ranked=true;}catch(error){saveError=error;}}
     if(finishSerial!==this.flowSerial)return;

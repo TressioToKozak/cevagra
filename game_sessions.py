@@ -7,6 +7,7 @@ import time
 from http.cookies import SimpleCookie, CookieError
 from pathlib import Path
 from dataclasses import dataclass
+from departments import DEPARTMENTS
 from verifier_pool import verify, InvalidTrace, VerificationUnavailable
 
 ROOT = Path(__file__).resolve().parent
@@ -50,6 +51,7 @@ class VerificationWork:
     name: str = ''
     email: str = ''
     received_at: float = 0
+    department: str = ''
 
 
 def worker(data):
@@ -136,10 +138,12 @@ def handle(db, handler, route, data):
         return {'saved': True}, None
     limit(db, 'game-api:'+owner, 360, 60, now)
     if route == '/api/game/start':
-        if set(data)-{'name', 'email'} or not isinstance(data.get('name'), str) or not 1 <= len(data['name'].strip()) <= 100 or not isinstance(data.get('email'), str) or len(data['email']) > 254 or '@' not in data['email']:
+        if set(data)-{'name', 'email', 'department'} or not isinstance(data.get('name'), str) or not 1 <= len(data['name'].strip()) <= 100 or not isinstance(data.get('email'), str) or len(data['email']) > 254 or '@' not in data['email']:
             raise APIError(400, 'Valid participant details required')
+        if data.get('department') not in DEPARTMENTS:
+            raise APIError(400, 'Select a valid department')
         limit(db, 'game-start:'+owner, 10, 60, now)
-        return VerificationWork({'op':'plan','seed':secrets.token_urlsafe(32)}, owner, 'start', name=data['name'].strip(), email=data['email'].strip()), None
+        return VerificationWork({'op':'plan','seed':secrets.token_urlsafe(32)}, owner, 'start', name=data['name'].strip(), email=data['email'].strip(), department=data['department']), None
     allowed = {'/api/game/stage': {'gameId', 'id'}, '/api/game/events': {'gameId', 'nonce', 'seq', 'events'}, '/api/game/end': {'gameId', 'nonce'}, '/api/game/finish': {'gameId'}}
     if route not in allowed or set(data)-allowed[route]:
         raise APIError(400, 'Client result fields are not accepted')
@@ -160,6 +164,8 @@ def handle(db, handler, route, data):
             return {'run': json.loads(result[0])}, None
         results = state['results']; attempts = sum(r['attempts'] for r in results)
         run = {'id': identifier, 'name': state['name'], 'email': state['email'], 'normalizedName': ' '.join(state['name'].lower().split()), 'score': sum(r['score'] for r in results), 'accuracy': round(sum(r['correct'] for r in results)/attempts*100) if attempts else 0, 'mistakes': sum(r['mistakes'] for r in results), 'minigameScores': {r['id']: r['score'] for r in results}, 'timestamp': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(now)), 'startedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(created)), 'verification': 'server-v1', 'runSeed': state['plan']['seed']}
+        if state.get('department'):
+            run['department'] = state['department']
         db.execute('INSERT INTO runs VALUES (?, ?)', (identifier, json.dumps(run)))
         db.execute('INSERT OR IGNORE INTO statistics_runs VALUES (?, ?, ?)', (identifier, state['name'], state['email']))
         state['finished'] = True; save()
@@ -231,7 +237,7 @@ def complete_work(db, handler, work, result):
         identifier = secrets.token_urlsafe(24)
         credit(db, work.owner, now)
         db.execute('UPDATE game_sessions SET expires=? WHERE owner=? AND expires>?', (now, work.owner, now))
-        state = {'plan':result,'index':0,'active':False,'name':work.name,'email':work.email,'results':[],'finished':False}
+        state = {'plan':result,'index':0,'active':False,'name':work.name,'email':work.email,'department':work.department,'results':[],'finished':False}
         db.execute('INSERT INTO game_sessions VALUES (?,?,?,?,?)', (identifier,work.owner,now,now+2700,json.dumps(state)))
         return {'id':identifier,**result}, None
     game = db.execute('SELECT state FROM game_sessions WHERE id=? AND owner=? AND expires>?', (work.game_id,work.owner,now)).fetchone()
