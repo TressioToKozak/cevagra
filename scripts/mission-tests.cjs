@@ -51,7 +51,7 @@ const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:8002/';
         assert.equal(await page.locator('.mission-progress .completed').count(),index);
         assert.equal(await page.locator('.mission-progress .current').count(),1);
         assert.equal(await page.locator('.mission-progress [aria-current="step"]').count(),1);
-        assert(await fit('.gate-logo,.mission-heading,.briefing-objective,.briefing-hint,.briefing-facts,#ready-button,.mission-paused'));
+        assert(await fit('.mission-heading,.briefing-objective,.briefing-hint,.briefing-facts,#ready-button,.mission-paused'));
         const title = await page.locator('#mission-title').evaluate(n=>({scroll:n.scrollWidth,width:n.clientWidth}));
         assert(title.scroll<=title.width+1,`${id}: title fits`);
         assert.equal(await page.locator('.mission-heading img').getAttribute('draggable'),'false');
@@ -110,7 +110,8 @@ const origin = process.env.TEST_ORIGIN || 'http://127.0.0.1:8002/';
     }
     await setup('quality',true);const ready=page.locator('#ready-button');await ready.focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');assert.equal(await ready.evaluate(n=>getComputedStyle(n).outlineStyle),'solid');await rapid(ready);assert.equal(await page.evaluate(()=>qa.state),'countdown');assert(await page.evaluate(()=>qa.guard.closed));const qaStateReset=await page.evaluate(()=>{qa.reset();qa.landing();return qa.state;});assert.equal(qaStateReset,'menu');
     // The image-only fallback cancels dragstart, without blanket pointer cancellation.
-    const prevented=await page.locator('#app img').first().evaluate(img=>{const event=new DragEvent('dragstart',{bubbles:true,cancelable:true});img.dispatchEvent(event);return event.defaultPrevented;});assert(prevented);
+    await setup('quality',true);
+    const prevented=await page.locator('.mission-icon-frame img').evaluate(img=>{const event=new DragEvent('dragstart',{bubbles:true,cancelable:true});img.dispatchEvent(event);return event.defaultPrevented;});assert(prevented);
     const admin=await browser.newPage();await admin.goto(origin+'?organizer=1&seed=FORGED');assert.equal(await admin.locator('#competition-seed,#save-seed,#reset-results').count(),0);await admin.close();
     assert.deepEqual(errors,[]);
     console.log(process.env.SELECTION_ONLY?'Selection/drag prevention and editable exceptions passed.':'27 premium briefings, 9 result scenarios, rank #1/#101, long names, uniform cards, progress ratios, return/leaderboard, rapid clicks across nine games, custom drags, no native image dragging, and editable exceptions passed.');

@@ -1,12 +1,12 @@
 {
-  "count": 158,
-  "before": 115092809,
-  "after": 9812194,
+  "count": 156,
+  "before": 105575597,
+  "after": 9477794,
   "assets": [
     {
       "source": "assets/backgrounds/02_conveyor_rush.png",
       "runtime": "assets/backgrounds/02_conveyor_rush.webp",
-      "before": 2389472,
+      "before": 2377265,
       "sourceDimensions": [
         1672,
         941
@@ -15,12 +15,12 @@
         1672,
         941
       ],
-      "after": 324000
+      "after": 319546
     },
     {
       "source": "assets/backgrounds/05_wms_detective.png",
       "runtime": "assets/backgrounds/05_wms_detective.webp",
-      "before": 2245640,
+      "before": 2153602,
       "sourceDimensions": [
         1672,
         941
@@ -29,12 +29,12 @@
         1672,
         941
       ],
-      "after": 287320
+      "after": 284964
     },
     {
       "source": "assets/backgrounds/06_truck_loading.png",
       "runtime": "assets/backgrounds/06_truck_loading.webp",
-      "before": 2409251,
+      "before": 2300167,
       "sourceDimensions": [
         1672,
         941
@@ -43,12 +43,12 @@
         1672,
         941
       ],
-      "after": 328336
+      "after": 312848
     },
     {
       "source": "assets/backgrounds/07_memory_challenge.png",
       "runtime": "assets/backgrounds/07_memory_challenge.webp",
-      "before": 2516207,
+      "before": 2438647,
       "sourceDimensions": [
         1672,
         941
@@ -57,12 +57,12 @@
         1672,
         941
       ],
-      "after": 368350
+      "after": 350398
     },
     {
       "source": "assets/backgrounds/08_quality_control.png",
       "runtime": "assets/backgrounds/08_quality_control.webp",
-      "before": 2191199,
+      "before": 2087908,
       "sourceDimensions": [
         1672,
         941
@@ -71,12 +71,12 @@
         1672,
         941
       ],
-      "after": 265316
+      "after": 247892
     },
     {
       "source": "assets/backgrounds/09_final_dispatch.png",
       "runtime": "assets/backgrounds/09_final_dispatch.webp",
-      "before": 2416032,
+      "before": 2312411,
       "sourceDimensions": [
         1672,
         941
@@ -85,12 +85,12 @@
         1672,
         941
       ],
-      "after": 328790
+      "after": 312770
     },
     {
       "source": "assets/barcode-hunt/background/background-barcode-hunt.png",
       "runtime": "assets/barcode-hunt/background/background-barcode-hunt.webp",
-      "before": 2324643,
+      "before": 2206070,
       "sourceDimensions": [
         1672,
         941
@@ -99,12 +99,12 @@
         1672,
         941
       ],
-      "after": 298762
+      "after": 274924
     },
     {
       "source": "assets/barcode-hunt/boxes/box-angle-left-blank-label.png",
       "runtime": "assets/barcode-hunt/boxes/box-angle-left-blank-label.webp",
-      "before": 1971211,
+      "before": 1713768,
       "sourceDimensions": [
         1254,
         1254
@@ -113,12 +113,12 @@
         640,
         640
       ],
-      "after": 69800
+      "after": 49386
     },
     {
       "source": "assets/barcode-hunt/boxes/box-angle-right-blank-label.png",
       "runtime": "assets/barcode-hunt/boxes/box-angle-right-blank-label.webp",
-      "before": 2015652,
+      "before": 1689949,
       "sourceDimensions": [
         1254,
         1254
@@ -127,12 +127,12 @@
         640,
         640
       ],
-      "after": 63950
+      "after": 42834
     },
     {
       "source": "assets/barcode-hunt/boxes/box-front-square-label.png",
       "runtime": "assets/barcode-hunt/boxes/box-front-square-label.webp",
-      "before": 2361930,
+      "before": 1824287,
       "sourceDimensions": [
         1254,
         1254
@@ -141,7 +141,7 @@
         640,
         640
       ],
-      "after": 73066
+      "after": 46542
     },
     {
       "source": "assets/barcode-hunt/cards/answer-card-shell.png",
@@ -738,20 +738,6 @@
       "after": 1512
     },
     {
-      "source": "assets/leaderboard/logo-from-reference.png",
-      "runtime": "assets/leaderboard/logo-from-reference.webp",
-      "before": 90255,
-      "sourceDimensions": [
-        445,
-        178
-      ],
-      "runtimeDimensions": [
-        445,
-        178
-      ],
-      "after": 10266
-    },
-    {
       "source": "assets/leaderboard/medal-1.png",
       "runtime": "assets/leaderboard/medal-1.webp",
       "before": 11067,
@@ -978,7 +964,7 @@
     {
       "source": "assets/memory_challenge/scene/memory_conveyor_platform.png",
       "runtime": "assets/memory_challenge/scene/memory_conveyor_platform.webp",
-      "before": 1725042,
+      "before": 1540794,
       "sourceDimensions": [
         1983,
         793
@@ -987,7 +973,7 @@
         1536,
         614
       ],
-      "after": 184884
+      "after": 144290
     },
     {
       "source": "assets/memory_challenge/ui/checkbox_checked.png",
@@ -1076,7 +1062,7 @@
     {
       "source": "assets/menu/background.png",
       "runtime": "assets/menu/background.webp",
-      "before": 2152913,
+      "before": 1806584,
       "sourceDimensions": [
         1672,
         941
@@ -1085,26 +1071,12 @@
         1672,
         941
       ],
-      "after": 170412
-    },
-    {
-      "source": "assets/menu/logo-light.png",
-      "runtime": "assets/menu/logo-light.webp",
-      "before": 42385,
-      "sourceDimensions": [
-        2048,
-        990
-      ],
-      "runtimeDimensions": [
-        1024,
-        495
-      ],
-      "after": 29012
+      "after": 181606
     },
     {
       "source": "assets/packing-tetris/background-packing-tetris.png",
       "runtime": "assets/packing-tetris/background-packing-tetris.webp",
-      "before": 3529820,
+      "before": 2331046,
       "sourceDimensions": [
         1672,
         941
@@ -1113,7 +1085,7 @@
         1672,
         941
       ],
-      "after": 320962
+      "after": 307952
     },
     {
       "source": "assets/packing-tetris/board/pallet-top-view.png",
@@ -1132,7 +1104,7 @@
     {
       "source": "assets/packing-tetris/boxes/box-1x1-a.png",
       "runtime": "assets/packing-tetris/boxes/box-1x1-a.webp",
-      "before": 2549214,
+      "before": 2085792,
       "sourceDimensions": [
         1254,
         1254
@@ -1141,12 +1113,12 @@
         640,
         640
       ],
-      "after": 95296
+      "after": 69844
     },
     {
       "source": "assets/packing-tetris/boxes/box-1x1-b.png",
       "runtime": "assets/packing-tetris/boxes/box-1x1-b.webp",
-      "before": 2376324,
+      "before": 1961959,
       "sourceDimensions": [
         1254,
         1254
@@ -1155,12 +1127,12 @@
         640,
         640
       ],
-      "after": 109928
+      "after": 72834
     },
     {
       "source": "assets/packing-tetris/boxes/box-1x2.png",
       "runtime": "assets/packing-tetris/boxes/box-1x2.webp",
-      "before": 2191454,
+      "before": 1731179,
       "sourceDimensions": [
         887,
         1774
@@ -1169,12 +1141,12 @@
         320,
         640
       ],
-      "after": 43136
+      "after": 38102
     },
     {
       "source": "assets/packing-tetris/boxes/box-1x3.png",
       "runtime": "assets/packing-tetris/boxes/box-1x3.webp",
-      "before": 2534537,
+      "before": 1474578,
       "sourceDimensions": [
         1024,
         1536
@@ -1183,12 +1155,12 @@
         427,
         640
       ],
-      "after": 48760
+      "after": 41108
     },
     {
       "source": "assets/packing-tetris/boxes/box-2x1-a.png",
       "runtime": "assets/packing-tetris/boxes/box-2x1-a.webp",
-      "before": 2046472,
+      "before": 1744517,
       "sourceDimensions": [
         1774,
         887
@@ -1197,12 +1169,12 @@
         640,
         320
       ],
-      "after": 40032
+      "after": 31998
     },
     {
       "source": "assets/packing-tetris/boxes/box-2x1-b.png",
       "runtime": "assets/packing-tetris/boxes/box-2x1-b.webp",
-      "before": 2206680,
+      "before": 1955167,
       "sourceDimensions": [
         2172,
         724
@@ -1211,12 +1183,12 @@
         640,
         213
       ],
-      "after": 30910
+      "after": 23860
     },
     {
       "source": "assets/packing-tetris/boxes/box-2x2-a.png",
       "runtime": "assets/packing-tetris/boxes/box-2x2-a.webp",
-      "before": 2164871,
+      "before": 1840244,
       "sourceDimensions": [
         1254,
         1254
@@ -1225,12 +1197,12 @@
         640,
         640
       ],
-      "after": 87442
+      "after": 61412
     },
     {
       "source": "assets/packing-tetris/boxes/box-2x2-b.png",
       "runtime": "assets/packing-tetris/boxes/box-2x2-b.webp",
-      "before": 2376324,
+      "before": 2091492,
       "sourceDimensions": [
         1254,
         1254
@@ -1239,12 +1211,12 @@
         640,
         640
       ],
-      "after": 109928
+      "after": 76058
     },
     {
       "source": "assets/packing-tetris/boxes/box-3x1-a.png",
       "runtime": "assets/packing-tetris/boxes/box-3x1-a.webp",
-      "before": 2236212,
+      "before": 1920270,
       "sourceDimensions": [
         2172,
         724
@@ -1253,12 +1225,12 @@
         640,
         213
       ],
-      "after": 32516
+      "after": 26536
     },
     {
       "source": "assets/packing-tetris/boxes/box-3x1-b.png",
       "runtime": "assets/packing-tetris/boxes/box-3x1-b.webp",
-      "before": 2305905,
+      "before": 2023417,
       "sourceDimensions": [
         2172,
         724
@@ -1267,12 +1239,12 @@
         640,
         213
       ],
-      "after": 25940
+      "after": 20976
     },
     {
       "source": "assets/packing-tetris/boxes/box-3x2.png",
       "runtime": "assets/packing-tetris/boxes/box-3x2.webp",
-      "before": 2720871,
+      "before": 2046745,
       "sourceDimensions": [
         1536,
         1024
@@ -1281,7 +1253,7 @@
         640,
         427
       ],
-      "after": 60440
+      "after": 53232
     },
     {
       "source": "assets/quality_control/boxes/box_front.png",
@@ -1300,7 +1272,7 @@
     {
       "source": "assets/quality_control/boxes/box_left.png",
       "runtime": "assets/quality_control/boxes/box_left.webp",
-      "before": 29325,
+      "before": 21155,
       "sourceDimensions": [
         118,
         113
@@ -1309,12 +1281,12 @@
         118,
         113
       ],
-      "after": 2918
+      "after": 4548
     },
     {
       "source": "assets/quality_control/boxes/box_right.png",
       "runtime": "assets/quality_control/boxes/box_right.webp",
-      "before": 31667,
+      "before": 23956,
       "sourceDimensions": [
         124,
         119
@@ -1323,7 +1295,7 @@
         124,
         119
       ],
-      "after": 3500
+      "after": 5458
     },
     {
       "source": "assets/quality_control/damage/damage_crush.png",
@@ -1398,7 +1370,7 @@
     {
       "source": "assets/results/background/results-background.png",
       "runtime": "assets/results/background/results-background.webp",
-      "before": 1879371,
+      "before": 2719511,
       "sourceDimensions": [
         1920,
         1080
@@ -1407,7 +1379,7 @@
         1920,
         1080
       ],
-      "after": 152008
+      "after": 312432
     },
     {
       "source": "assets/results/icons/accuracy.svg",
@@ -1496,7 +1468,7 @@
     {
       "source": "assets/speed-picking/background-speed-picking.png",
       "runtime": "assets/speed-picking/background-speed-picking.webp",
-      "before": 3402616,
+      "before": 2240206,
       "sourceDimensions": [
         1672,
         941
@@ -1505,7 +1477,7 @@
         1672,
         941
       ],
-      "after": 304518
+      "after": 290094
     },
     {
       "source": "assets/speed-picking/icons/arrow.png",
@@ -1538,7 +1510,7 @@
     {
       "source": "assets/speed-picking/locations/location-01-natural-wood-pallet.png",
       "runtime": "assets/speed-picking/locations/location-01-natural-wood-pallet.webp",
-      "before": 2035063,
+      "before": 2027982,
       "sourceDimensions": [
         1448,
         1086
@@ -1547,12 +1519,12 @@
         640,
         480
       ],
-      "after": 63632
+      "after": 59122
     },
     {
       "source": "assets/speed-picking/locations/location-02-blue-pallet.png",
       "runtime": "assets/speed-picking/locations/location-02-blue-pallet.webp",
-      "before": 1995055,
+      "before": 1937966,
       "sourceDimensions": [
         1448,
         1086
@@ -1561,12 +1533,12 @@
         640,
         480
       ],
-      "after": 59944
+      "after": 58682
     },
     {
       "source": "assets/speed-picking/locations/location-03-red-pallet.png",
       "runtime": "assets/speed-picking/locations/location-03-red-pallet.webp",
-      "before": 2011410,
+      "before": 2052091,
       "sourceDimensions": [
         1448,
         1086
@@ -1575,12 +1547,12 @@
         640,
         480
       ],
-      "after": 62162
+      "after": 62356
     },
     {
       "source": "assets/speed-picking/locations/location-04-yellow-pallet.png",
       "runtime": "assets/speed-picking/locations/location-04-yellow-pallet.webp",
-      "before": 1990558,
+      "before": 1913478,
       "sourceDimensions": [
         1448,
         1086
@@ -1589,12 +1561,12 @@
         640,
         480
       ],
-      "after": 61348
+      "after": 59574
     },
     {
       "source": "assets/speed-picking/locations/location-05-green-pallet.png",
       "runtime": "assets/speed-picking/locations/location-05-green-pallet.webp",
-      "before": 2022630,
+      "before": 1931964,
       "sourceDimensions": [
         1448,
         1086
@@ -1603,12 +1575,12 @@
         640,
         480
       ],
-      "after": 60702
+      "after": 59220
     },
     {
       "source": "assets/speed-picking/locations/location-06-purple-pallet.png",
       "runtime": "assets/speed-picking/locations/location-06-purple-pallet.webp",
-      "before": 2012767,
+      "before": 1956225,
       "sourceDimensions": [
         1448,
         1086
@@ -1617,7 +1589,7 @@
         640,
         480
       ],
-      "after": 60980
+      "after": 60698
     },
     {
       "source": "assets/speed-picking/ui/hud-game.png",
@@ -1762,7 +1734,7 @@
     {
       "source": "assets/truck_loading/pallets/05_pallet_crate_base.png",
       "runtime": "assets/truck_loading/pallets/05_pallet_crate_base.webp",
-      "before": 2250281,
+      "before": 1906925,
       "sourceDimensions": [
         1448,
         1086
@@ -1771,7 +1743,7 @@
         1024,
         768
       ],
-      "after": 141182
+      "after": 114872
     },
     {
       "source": "assets/truck_loading/pallets/06_blank_label_overlay.png",
@@ -1804,7 +1776,7 @@
     {
       "source": "assets/truck_loading/scene/02_truck_front_marker.png",
       "runtime": "assets/truck_loading/scene/02_truck_front_marker.webp",
-      "before": 2015413,
+      "before": 1860143,
       "sourceDimensions": [
         1086,
         1448
@@ -1813,7 +1785,7 @@
         768,
         1024
       ],
-      "after": 190664
+      "after": 157744
     },
     {
       "source": "assets/truck_loading/scene/03_rear_door_marker.png",

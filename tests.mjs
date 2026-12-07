@@ -184,7 +184,7 @@ assert(board.getLeaderboard().length===2&&new Set(board.getLeaderboard().map(run
 board.clearLeaderboard();assert(board.getLeaderboard().length===0,"leaderboard adapter clears local data");
 
 const html=readFileSync("index.html","utf8"),css=readFileSync("styles.css","utf8"),game=readFileSync("game.js","utf8"),minigames=readFileSync("minigames.js","utf8"),interactions=readFileSync("interactions.js","utf8"),effects=readFileSync("effects.js","utf8");
-assert(game.includes('assets/menu/logo-light.webp')&&game.includes("CHRISTMAS</span><strong>LOGISTICS CHALLENGE"),"CEVA logo and brand remain");
+assert(!game.includes("logo-light.webp")&&!game.includes("logo-from-reference.webp")&&game.includes("CHRISTMAS</span><strong>LOGISTICS CHALLENGE"),"screens retain the game title and omit the CEVA logos");
 assert(game.includes("CHRISTMAS</span><strong>LOGISTICS CHALLENGE")&&css.includes("menu-screen"),"Christmas presentation remains");
 assert(!game.includes('class="overall"')&&game.includes("/ 1000")&&game.includes('id="stage-time"'),"HUD shows stage time and score without the redundant global progress bar");
 assert(game.includes("finish:()=>this.completeGame(token)")&&!game.includes("lockGame(token)"),"accepted answers advance immediately without waiting for the timer");
@@ -251,7 +251,7 @@ assert(interactions.includes("targetRects=targetList().map")&&!interactions.incl
 assert(minigames.includes('if(key===this.previewKey)return')&&minigames.includes("this.previewCells.forEach"),"packing previews skip unchanged targets and clear only affected cells");
 assert(!/this\.flash\([^\n]*(PALLET LOADED|PALLETS SWAPPED)/.test(minigames)&&minigames.includes("slot-feedback"),"truck loading uses localized routine feedback rather than the global answer overlay");
 assert(css.includes("barcode-parcel:not(.choice-correct):not(.choice-wrong):hover")&&css.includes("stock-card:not(.choice-correct):not(.choice-wrong):hover"),"barcode and speed-picking cards retain visible hover states separate from result states");
-assert(!css.includes(".brand-logo{background:#fff")&&css.includes(".menu-logo{"),"the transparent CEVA logo is no longer forced into a white plaque");
+assert(!css.includes(".menu-logo{"),"the menu logo styles are removed");
 assert(minigames.includes("this.dragGrab={x:xRatio*geometry.width,y:yRatio*geometry.height}")&&minigames.includes("x>=0&&y>=0"),"packing preserves the continuous pixel grab point and existing collision bounds");
 assert(css.includes(".drag-source{opacity:0}"),"the moving source is hidden while its fully visible drag ghost is active");
 // Conveyor artwork remains presentation; exercise its DOM contract and lifecycle.
