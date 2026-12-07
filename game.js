@@ -378,7 +378,37 @@ function fitLeaderboardRows(){
   if(scroll.scrollHeight>scroll.clientHeight&&rowHeight){const rows=Math.max(1,Math.floor((scroll.clientHeight-header)/rowHeight)),style=getComputedStyle(scroll);scroll.style.flexBasis=`${header+rows*rowHeight+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)}px`;}
 }
 window.addEventListener("resize",()=>{if(modal.open&&modal.classList.contains("leaderboard-modal"))requestAnimationFrame(fitLeaderboardRows);});
-function showLeaderboard(current="",refresh=true){if(refresh&&manager.state==="results")manager.armReturnTimer(120000);modal.dataset.currentRun=current;if(refresh)void leaderboard.store.sync();manager.loader.preload(COMMON_ASSETS.filter(path=>path.includes("/leaderboard/")),()=>{},{priority:ASSET_PRIORITY.HIGH}).catch(()=>{});const rows=leaderboard.getLeaderboard();modal.classList.add("leaderboard-modal");$("#modal-kicker").textContent="";modalContent.innerHTML=`<section class="leaderboard-panel"><header class="leaderboard-title"><h2 id="modal-title"><span>CHRISTMAS</span> ${leaderboard.store.online===true?'COMPETITION RESULTS':'LOCAL PRACTICE RESULTS'}</h2></header><div class="record-banner"><img draggable="false" src="assets/leaderboard/trophy.webp" alt=""><div><strong>COMPETITION RECORD</strong></div><b>${rows[0]?.score??0}</b></div>${rows.length?`<div class="leaderboard-scroll"><table class="leaderboard"><thead><tr><th>RANK</th><th>PLAYER</th><th>SCORE</th><th>DEPARTMENT</th><th>ACCURACY</th><th>DATE &amp; TIME</th></tr></thead><tbody>${rows.map((row,index)=>`<tr class="${index<3?`podium podium-${index+1}`:""} ${row.id===current?"current":""}"><td>${index<3?`<img draggable="false" src="assets/leaderboard/medal-${index+1}.webp" alt="${index+1}${index===0?"st":index===1?"nd":"rd"} place">`:index+1}</td><td>${esc(row.name)}${row.department?`<small class="leaderboard-department-mobile">${esc(row.department)}</small>`:""}</td><td>${row.score}</td><td class="leaderboard-department">${esc(row.department||"—")}</td><td>${row.accuracy}%</td><td><time datetime="${esc(row.timestamp)}">${new Date(row.timestamp).toLocaleString("en-GB",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"})}</time></td></tr>`).join("")}</tbody></table></div>`:'<div class="leaderboard-empty">NO COMPLETED RUNS</div>'}</section>`;modal.showModal();fitLeaderboardRows();}
+function showLeaderboard(current="",refresh=true){
+  if(refresh&&manager.state==="results")manager.armReturnTimer(120000);
+  modal.dataset.currentRun=current;
+  if(refresh)void leaderboard.store.sync();
+  manager.loader.preload(COMMON_ASSETS.filter(path=>path.includes("/leaderboard/")),()=>{},{priority:ASSET_PRIORITY.HIGH}).catch(()=>{});
+  const rows=leaderboard.getLeaderboard();
+  const tableRows=rows.map((row,index)=>{
+    const department=typeof row.department==="string"?row.department.trim():"";
+    const rank=index<3?`<img draggable="false" src="assets/leaderboard/medal-${index+1}.webp" alt="${index+1}${index===0?"st":index===1?"nd":"rd"} place">`:index+1;
+    const date=new Date(row.timestamp).toLocaleString("en-GB",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    return `<tr class="${index<3?`podium podium-${index+1}`:""} ${row.id===current?"current":""}">
+      <td>${rank}</td>
+      <td>${esc(row.name)}<small class="leaderboard-department-mobile">${department?`Dept. ${esc(department)}`:"Department unavailable"}</small></td>
+      <td>${row.score}</td><td class="leaderboard-department">${esc(department||"—")}</td><td>${row.accuracy}%</td>
+      <td><time datetime="${esc(row.timestamp)}">${date}</time></td>
+    </tr>`;
+  }).join("");
+  modal.classList.add("leaderboard-modal");
+  $("#modal-kicker").textContent="";
+  modalContent.innerHTML=`
+    <section class="leaderboard-panel">
+      <header class="leaderboard-title"><h2 id="modal-title"><span>CHRISTMAS</span> ${leaderboard.store.online===true?'COMPETITION RESULTS':'LOCAL PRACTICE RESULTS'}</h2></header>
+      <div class="record-banner"><img draggable="false" src="assets/leaderboard/trophy.webp" alt=""><div><strong>COMPETITION RECORD</strong></div><b>${rows[0]?.score??0}</b></div>
+      ${rows.length?`<div class="leaderboard-scroll"><table class="leaderboard">
+        <thead><tr><th>RANK</th><th>PLAYER</th><th>SCORE</th><th>DEPARTMENT</th><th>ACCURACY</th><th>DATE &amp; TIME</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table></div>`:'<div class="leaderboard-empty">NO COMPLETED RUNS</div>'}
+    </section>`;
+  modal.showModal();
+  fitLeaderboardRows();
+}
 function downloadCsv(){const blob=new Blob([leaderboardCsv(leaderboard.getLeaderboard())],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="ceva-christmas-leaderboard.csv";link.click();URL.revokeObjectURL(url);}
 $("#modal-close").onclick=()=>modal.close();
 installEditingCursor();
