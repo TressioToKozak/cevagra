@@ -1,4 +1,5 @@
-import {createPalletSealing} from "./sealing.js?v=78";
+import {artUrl} from "./art-url.js?v=82";
+import {createPalletSealing} from "./sealing.js?v=82";
 import { SeededRandom } from "./rng.js?v=20";
 import { CARRIERS } from "./tasks.js?v=80";
 import { scoreClassification, scoreStandard, scoreSpeedPicking, scoreWmsDetective, scoreQualityControl } from "./scoring.js?v=81";
@@ -146,7 +147,7 @@ export class SpeedPicking extends RapidFind{
       let button=grid.children[index];
       if(!button){button=document.createElement("button");button.className="picking-card";button.innerHTML='<span class="picking-photo"><img alt="" draggable="false"><span class="picking-location"></span><i class="picking-frame" aria-hidden="true"></i></span><span class="picking-card-footer"><strong></strong><i aria-hidden="true"></i></span>';grid.append(button);this.listen(button,"click",()=>this.choose(button));}
       button.classList.remove("choice-correct","choice-wrong","pick-result","feedback-correct","feedback-wrong");button.disabled=false;button.dataset.sku=value;button.setAttribute("aria-label",`Location ${index+1}, ${value}`);
-      button.querySelector("img").src=`assets/speed-picking/locations/${SPEED_PICKING_LOCATIONS[round.variants?.[index]??index%SPEED_PICKING_LOCATIONS.length]}`;
+      button.querySelector("img").src=artUrl(`assets/speed-picking/locations/${SPEED_PICKING_LOCATIONS[round.variants?.[index]??index%SPEED_PICKING_LOCATIONS.length]}`);
       button.querySelector(".picking-location").textContent=`LOC ${String(index+1).padStart(2,"0")}`;button.querySelector("strong").textContent=value;
     });
   }
@@ -162,7 +163,7 @@ export class BarcodeHunt extends RapidFind{
       const carton=BARCODE_CARTONS[round.variants?.[index]??index%BARCODE_CARTONS.length];let button=grid.children[index];
       if(!button){button=document.createElement("button");button.className="barcode-parcel";button.innerHTML='<span class="barcode-card-shell" aria-hidden="true"></span><span class="carton"><img alt="" draggable="false"><span class="carton-label"></span></span>';grid.append(button);this.listen(button,"click",()=>this.choose(button));}
       button.disabled=false;button.classList.remove("choice-correct","choice-wrong","scan-result","feedback-correct","feedback-wrong");button.dataset.sku=value;button.setAttribute("aria-label",`Scan carton ${value}`);
-      button.querySelector(".carton").className=`carton carton-${carton.name}`;button.querySelector("img").src=`assets/barcode-hunt/boxes/${carton.asset}`;button.querySelector(".carton-label").innerHTML=code128Svg(value)+`<b class="barcode-sku">${value}</b>`;
+      button.querySelector(".carton").className=`carton carton-${carton.name}`;button.querySelector("img").src=artUrl(`assets/barcode-hunt/boxes/${carton.asset}`);button.querySelector(".carton-label").innerHTML=code128Svg(value)+`<b class="barcode-sku">${value}</b>`;
     });
   }
 }
@@ -246,7 +247,7 @@ export class PackingTetris extends BaseMinigame {
     this.resizeObserver?.observe(grid);this.cleanups.push(()=>this.resizeObserver?.disconnect());
     const geometryFrame=this.frame(()=>{if(!this.locked)this.syncGeometry();});this.cleanups.push(()=>this.cancelFrame(geometryFrame));
   }
-  boxMarkup(box,asset){return `<span class="shape-art"><img src="${asset}" alt="" draggable="false"></span><span class="shape-copy"><strong>${box.id}</strong><small>${box.w} × ${box.h}</small></span>`;}
+  boxMarkup(box,asset){return `<span class="shape-art"><img src="${artUrl(asset)}" alt="" draggable="false"></span><span class="shape-copy"><strong>${box.id}</strong><small>${box.w} × ${box.h}</small></span>`;}
   bindShape(element,box){
     const clear=()=>{this.root.classList.remove("is-dragging");this.clearPreview();this.dragGrab=null;this.dragGrid=null;this.dragCoordinate=null;};
     const drag=attachPointerDrag({element,canInteract:()=>!this.locked&&this.ctx.isActive?.()!==false,targets:()=>this.root.querySelectorAll(".pallet-grid"),activationDistance:7,trackPosition:true,cancelOnResize:true,
@@ -289,7 +290,7 @@ export class PackingTetris extends BaseMinigame {
     for(let dy=0;dy<box.h;dy++)for(let dx=0;dx<box.w;dx++)this.cells[y+dy][x+dx]=id;
     this.placed[id]={x,y};this.correct++;
     const source=this.root.querySelector(`[data-shape="${id}"]`);source?.classList.add("packed-away");
-    const block=document.createElement("div");block.className="placed-box placed-pop";block.dataset.placed=id;block.innerHTML=`<img src="${source?.querySelector("img")?.src||packingBoxAsset(box)}" alt="" draggable="false"><span><b>${id}</b><small>${box.w} × ${box.h}</small></span>`;this.root.querySelector(".placed-layer").append(block);this.positionPlaced(id);
+    const block=document.createElement("div");block.className="placed-box placed-pop";block.dataset.placed=id;block.innerHTML=`<img src="${source?.querySelector("img")?.src||artUrl(packingBoxAsset(box))}" alt="" draggable="false"><span><b>${id}</b><small>${box.w} × ${box.h}</small></span>`;this.root.querySelector(".placed-layer").append(block);this.positionPlaced(id);
     this.clearPreview();this.flash("✓","BOX PACKED");
     this.ctx.motion?.(this.root.querySelector(".pallet-grid"),"pallet-confirm",220);if(this.correct===this.data.boxes.length)this.ctx.finish();
   }
@@ -323,13 +324,13 @@ export class TruckLoading extends BaseMinigame {
   render(){
     this.slots=Array(this.data.pallets.length).fill(null);this.selected=null;this.cards=new Map();
     const art="assets/truck_loading/";
-    this.root.innerHTML=`<div class="loading-layout"><div class="truck-scene"><div class="truck-cab"><img src="${art}scene/02_truck_front_marker.webp" alt="" draggable="false"><span>TRUCK FRONT</span></div><div class="truck-body"><img class="trailer-art" src="${art}scene/01_trailer_interior_7_bays.webp" alt="" draggable="false"><div class="load-arrow"><span>DEEPEST · LOAD FIRST</span><b>←</b><span>REAR DOOR</span></div><div class="truck-slots">${this.slots.map((_,index)=>`<div class="truck-slot" data-slot="${index}" role="group" aria-label="Position ${index+1}${index===0?", deepest, load first":index===6?", rear door":""}"><small>POSITION ${index+1}</small><span class="slot-placeholder">DROP HERE</span></div>`).join("")}</div></div><div class="rear-door"><img src="${art}scene/03_rear_door_marker.webp" alt="" draggable="false"><span>REAR DOOR</span></div></div><div class="pallet-yard"><div class="pallet-yard-sign"><img src="${art}ui/04_pallets_waiting_panel.webp" alt="" draggable="false"><span class="visually-hidden">PALLETS WAITING</span></div><div class="pallet-yard-cards"></div></div><div class="loading-footer"><button class="lock-answer" id="lock-loading" disabled>LOCK LOAD ORDER</button></div></div>`;
+    this.root.innerHTML=`<div class="loading-layout"><div class="truck-scene"><div class="truck-cab"><img src="${artUrl(`${art}scene/02_truck_front_marker.webp`)}" alt="" draggable="false"><span>TRUCK FRONT</span></div><div class="truck-body"><img class="trailer-art" src="${art}scene/01_trailer_interior_7_bays.webp" alt="" draggable="false"><div class="load-arrow"><span>DEEPEST · LOAD FIRST</span><b>←</b><span>REAR DOOR</span></div><div class="truck-slots">${this.slots.map((_,index)=>`<div class="truck-slot" data-slot="${index}" role="group" aria-label="Position ${index+1}${index===0?", deepest, load first":index===6?", rear door":""}"><small>POSITION ${index+1}</small><span class="slot-placeholder">DROP HERE</span></div>`).join("")}</div></div><div class="rear-door"><img src="${art}scene/03_rear_door_marker.webp" alt="" draggable="false"><span>REAR DOOR</span></div></div><div class="pallet-yard"><div class="pallet-yard-sign"><img src="${art}ui/04_pallets_waiting_panel.webp" alt="" draggable="false"><span class="visually-hidden">PALLETS WAITING</span></div><div class="pallet-yard-cards"></div></div><div class="loading-footer"><button class="lock-answer" id="lock-loading" disabled>LOCK LOAD ORDER</button></div></div>`;
     const yard=this.root.querySelector(".pallet-yard-cards");
     this.data.pallets.forEach((pallet,homeIndex)=>{
       const card=document.createElement("button");card.className="load-pallet pallet-art";card.dataset.palletId=pallet.id;
       card.style.cssText=`--yard-column:${homeIndex+1};--yard-compact-column:${homeIndex%4+1};--yard-compact-row:${Math.floor(homeIndex/4)+1};--yard-phone-column:${homeIndex%2+1};--yard-phone-row:${Math.floor(homeIndex/2)+1};--yard-short-column:${homeIndex%3+1};--yard-short-row:${Math.floor(homeIndex/3)+1}`;
       card.setAttribute("aria-pressed","false");card.setAttribute("aria-label",`${pallet.city}, ${this.deliveryLabel(pallet)}, ${pallet.id}`);
-      card.innerHTML=`<img class="pallet-crate" src="${art}pallets/05_pallet_crate_base.webp" alt="" draggable="false"><img class="pallet-label-art" src="${art}pallets/06_blank_label_overlay.webp" alt="" draggable="false"><span class="pallet-copy"><b>${pallet.city}</b><span>${this.deliveryLabel(pallet).split(" · ").join("<br>")}</span><small>${pallet.id}</small></span>`;
+      card.innerHTML=`<img class="pallet-crate" src="${artUrl(`${art}pallets/05_pallet_crate_base.webp`)}" alt="" draggable="false"><img class="pallet-label-art" src="${art}pallets/06_blank_label_overlay.webp" alt="" draggable="false"><span class="pallet-copy"><b>${pallet.city}</b><span>${this.deliveryLabel(pallet).split(" · ").join("<br>")}</span><small>${pallet.id}</small></span>`;
       yard.append(card);this.cards.set(pallet.id,card);this.bindPallet(card,pallet.id);
     });
     this.listen(this.root.querySelector("#lock-loading"),"click",()=>{if(this.locked||this.slots.some(value=>!value))return;this.locked=true;this.ctx.finish();});
@@ -369,7 +370,7 @@ export const MEMORY_GIFT_ASSETS=Object.freeze({
 export class MemoryChallenge extends BaseMinigame {
   render(){
     this.selected=new Set();this.revealed=false;const art="assets/memory_challenge/";
-    this.root.innerHTML=`<section class="memory-stage memory-memorize" data-memory-phase="1"><header class="memory-heading"><img class="memory-phase-pill" src="${art}ui/phase_1_2_pill.webp" alt="" draggable="false"><span class="visually-hidden">PHASE 1 / 2</span><h2>STUDY THE GIFTS</h2><span>${this.data.shipment.length} GIFTS TO REMEMBER</span></header><div class="memory-progress" role="img" aria-label="Gifts disappear after four seconds"><span></span></div><div class="memory-display"><div class="memory-platform" aria-hidden="true"><img src="${art}scene/memory_conveyor_platform.webp" alt="" draggable="false"></div><div class="gift-memory">${this.data.shipment.map(gift=>`<figure class="memory-gift" data-remember-gift="${gift}"><img src="${art}gifts/${MEMORY_GIFT_ASSETS[gift]}" alt="" draggable="false"><figcaption>${gift}</figcaption></figure>`).join("")}</div></div></section>`;
+    this.root.innerHTML=`<section class="memory-stage memory-memorize" data-memory-phase="1"><header class="memory-heading"><img class="memory-phase-pill" src="${art}ui/phase_1_2_pill.webp" alt="" draggable="false"><span class="visually-hidden">PHASE 1 / 2</span><h2>STUDY THE GIFTS</h2><span>${this.data.shipment.length} GIFTS TO REMEMBER</span></header><div class="memory-progress" role="img" aria-label="Gifts disappear after four seconds"><span></span></div><div class="memory-display"><div class="memory-platform" aria-hidden="true"><img src="${artUrl(`${art}scene/memory_conveyor_platform.webp`)}" alt="" draggable="false"></div><div class="gift-memory">${this.data.shipment.map(gift=>`<figure class="memory-gift" data-remember-gift="${gift}"><img src="${art}gifts/${MEMORY_GIFT_ASSETS[gift]}" alt="" draggable="false"><figcaption>${gift}</figcaption></figure>`).join("")}</div></div></section>`;
   }
   start(){this.timeout(()=>this.hide(),4000);}
   hide(){
@@ -394,7 +395,7 @@ export class QualityControl extends BaseMinigame {
     this.root.innerHTML=`<div class="quality-inspection"><div class="quality-grid">${this.data.parcels.map((parcel,index)=>{
       // Artwork variants never consume the task RNG or change the parcel data.
       const variant=["front","left","right"][parcel.variant??index%3],carrier=parcel.issue==="wrong-label"?"OTHER":parcel.carrier,sku=parcel.issue==="missing"?"SKU ———":parcel.issue==="wrong-sku"?"SKU-ERROR":parcel.sku;
-      return `<button class="quality-box qc-card ${parcel.issue||""}" data-quality="${parcel.id}" aria-pressed="false" aria-label="${parcel.id}, ${carrier}, ${sku}"><span class="qc-parcel qc-parcel-${variant}"><img class="qc-box-art" src="${art}boxes/box_${variant}.webp" alt="" draggable="false">${parcel.issue==="dented"?`<img class="qc-damage" src="${art}damage/damage_crush.webp" alt="" draggable="false"><img class="qc-damage qc-damage-tear" src="${art}damage/damage_tear.webp" alt="" draggable="false">`:""}<span class="qc-label"><img src="${art}labels/label_base.webp" alt="" draggable="false"><span class="qc-label-copy"><span class="qc-carrier">${carrier}</span><b class="qc-gift">${parcel.id}</b><small class="qc-sku${parcel.issue==="missing"?" qc-sku-missing":""}">${parcel.issue==="missing"?'<span>SKU</span><span class="qc-empty-field" aria-label="Missing SKU"></span>':sku}</small></span></span></span><span class="qc-selection" aria-hidden="true">SELECTED</span><span class="qc-state" aria-hidden="true"></span></button>`;
+      return `<button class="quality-box qc-card ${parcel.issue||""}" data-quality="${parcel.id}" aria-pressed="false" aria-label="${parcel.id}, ${carrier}, ${sku}"><span class="qc-parcel qc-parcel-${variant}"><img class="qc-box-art" src="${artUrl(`${art}boxes/box_${variant}.webp`)}" alt="" draggable="false">${parcel.issue==="dented"?`<img class="qc-damage" src="${art}damage/damage_crush.webp" alt="" draggable="false"><img class="qc-damage qc-damage-tear" src="${art}damage/damage_tear.webp" alt="" draggable="false">`:""}<span class="qc-label"><img src="${art}labels/label_base.webp" alt="" draggable="false"><span class="qc-label-copy"><span class="qc-carrier">${carrier}</span><b class="qc-gift">${parcel.id}</b><small class="qc-sku${parcel.issue==="missing"?" qc-sku-missing":""}">${parcel.issue==="missing"?'<span>SKU</span><span class="qc-empty-field" aria-label="Missing SKU"></span>':sku}</small></span></span></span><span class="qc-selection" aria-hidden="true">SELECTED</span><span class="qc-state" aria-hidden="true"></span></button>`;
     }).join("")}</div><div class="quality-footer"><button class="lock-answer" id="lock-quality"><span aria-hidden="true">▣</span> LOCK QUALITY CHECK</button></div></div>`;
     this.listen(this.root.querySelector("#lock-quality"),"click",()=>{if(this.locked)return;this.locked=true;this.ctx.finish();});
     this.root.querySelectorAll("[data-quality]").forEach(box=>this.listen(box,"click",()=>{

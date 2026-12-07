@@ -262,7 +262,7 @@ assert((conveyorRoot.innerHTML.match(/data-chute=/g)||[]).length===6,"Conveyor r
 for(const carrier of ["DHL","UPS","TNT","TOF","KLG","BRINGCARGO"]){
   assert(conveyorRoot.innerHTML.includes(`data-chute="${carrier}"`)&&conveyorRoot.innerHTML.includes(`zones/zone-${carrier.toLowerCase()}.webp`),`${carrier} retains its matching chute and artwork`);
 }
-for(const asset of [...conveyorRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(match=>match[1]))assert(readFileSync(asset).length>0,`Conveyor asset exists: ${asset}`);
+for(const asset of [...conveyorRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(match=>match[1]))assert(readFileSync(asset.split("?")[0]).length>0,`Conveyor asset exists: ${asset}`);
 assert(conveyorRoot.innerHTML.includes("belt/belt-base.webp")&&conveyorRoot.innerHTML.includes("belt/belt-front-trim.webp")&&conveyorRoot.innerHTML.includes("states/drop-valid-check.webp")&&conveyorRoot.innerHTML.includes("states/drop-invalid.webp"),"belt layers and success/error overlays use supplied assets");
 let advancedParcel=0,detachedParcel=0,finishedConveyor=0;
 visualConveyor.spawn=()=>{advancedParcel++;};visualConveyor.ctx.finish=()=>{finishedConveyor++;};visualConveyor.boxDragCleanup=()=>{detachedParcel++;};visualConveyor.active=snapshotA.conveyor.parcels[0];visualConveyor.miss();
@@ -314,7 +314,7 @@ const qualityGame=new MINIGAME_CLASSES.quality().init({root:qualityRoot,data:qua
 qualityGame.render();
 assert((qualityRoot.innerHTML.match(/data-quality=/g)||[]).length===8,"Quality renders all eight parcel buttons together");
 assert((qualityRoot.innerHTML.match(/aria-pressed="false"/g)||[]).length===8,"every Quality parcel starts with accessible unselected state");
-for(const asset of [...qualityRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(match=>match[1]))assert(readFileSync(asset).length>0,`Quality asset exists: ${asset}`);
+for(const asset of [...qualityRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(match=>match[1]))assert(readFileSync(asset.split("?")[0]).length>0,`Quality asset exists: ${asset}`);
 for(const parcel of qualityData.parcels){
   const carrier=parcel.issue==="wrong-label"?"OTHER":parcel.carrier,sku=parcel.issue==="missing"?"SKU ———":parcel.issue==="wrong-sku"?"SKU-ERROR":parcel.sku;
   assert(qualityRoot.innerHTML.includes(`aria-label="${parcel.id}, ${carrier}, ${sku}"`),`${parcel.id} displays its generated identity and existing issue presentation`);
@@ -388,7 +388,7 @@ const detectiveRoot={innerHTML:"",querySelector:selector=>selector==="#lock-dete
 const detectiveGame=new MINIGAME_CLASSES.detective().init({root:detectiveRoot,data:detectiveData,config:GAME_CONFIGS.find(game=>game.id==="detective"),remaining:()=>10,finish:()=>{detectiveFinishes++;},update:()=>{detectiveUpdates++;}});
 detectiveGame.render();
 assert((detectiveRoot.innerHTML.match(/data-row=/g)||[]).length===8&&(detectiveRoot.innerHTML.match(/aria-pressed="false"/g)||[]).length===8,"WMS renders eight neutral, accessible record buttons");
-for(const asset of [...detectiveRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(match=>match[1]))assert(readFileSync(asset).length>0,`WMS artwork exists: ${asset}`);
+for(const asset of [...detectiveRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(match=>match[1]))assert(readFileSync(asset.split("?")[0]).length>0,`WMS artwork exists: ${asset}`);
 assert((detectiveRoot.innerHTML.match(/class="carton-barcode"/g)||[]).length===16,"both SKUs in every WMS record use the existing Code128 SVG generator");
 for(const row of detectiveData.rows){
  assert(detectiveRoot.innerHTML.includes(`data-row="${row.id}"`)&&detectiveRoot.innerHTML.includes(`Rack ${row.location}, WMS ${row.expected}, physical scan ${row.actual}`),`${row.id} keeps its generated location and both exact SKU values`);
@@ -431,7 +431,7 @@ let memoryDelay=null,memoryReveal=null;memoryGame.timeout=(callback,delay)=>{mem
 assert(memoryDelay===4000&&memoryGame.revealed===false,"Memory keeps the existing four-second managed reveal timeout");memoryReveal();
 assert((memoryRoot.innerHTML.match(/data-gift=/g)||[]).length===8&&!memoryRoot.innerHTML.includes("data-remember-gift")&&!memoryRoot.innerHTML.includes("memory-platform")&&!memoryRoot.innerHTML.includes("memory-memorize"),"Memory select phase completely replaces the shipment display with eight options");
 assert(!MINIGAME_CLASSES.memory.prototype.hide.toString().includes("this.data.shipment"),"Memory selection rendering does not access the answer list");
-for(const asset of [...memoryRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(m=>m[1]))assert(readFileSync(asset).length>0,`Memory phase-two asset exists: ${asset}`);
+for(const asset of [...memoryRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(m=>m[1]))assert(readFileSync(asset.split("?")[0]).length>0,`Memory phase-two asset exists: ${asset}`);
 memoryButtons[0].dispatchEvent(new Event("click"));assert(memoryGame.selected.has(memoryData.options[0])&&memoryButtons[0].attributes["aria-pressed"]==="true"&&memoryCount.textContent==="1 SELECTED","Memory click selects an option and updates ARIA and count");
 memoryButtons[0].dispatchEvent(new Event("click"));assert(memoryGame.selected.size===0&&memoryButtons[0].attributes["aria-pressed"]==="false"&&memoryCount.textContent==="0 SELECTED","Memory second click deselects normally");
 for(const button of memoryButtons)button.dispatchEvent(new Event("click"));assert(memoryGame.selected.size===8&&memoryCount.textContent==="8 SELECTED","Memory still permits selecting more than five gifts");
@@ -451,7 +451,7 @@ assert(finalClasses.has("final-stage")&&finalRoot.innerHTML.includes("PACKED SHI
 for(const value of [finalData.order.id,finalData.order.sku,finalData.actual.sku,finalData.order.quantity,finalData.actual.quantity,finalData.order.carrier,finalData.actual.carrier,`${finalData.order.serials} / ${finalData.order.serials}`,`${finalData.actual.serials} / ${finalData.order.serials}`])assert(finalRoot.innerHTML.includes(String(value)),`Final displays generated value ${value}`);
 assert(!/destination|weight|dimensions|Berlin|Express|Standard|thumbnail_train/i.test(finalRoot.innerHTML),"Final adds no destination, product, shipping-service or package facts absent from tasks.js");
 assert((finalRoot.innerHTML.match(/data-issue=/g)||[]).length===4&&(finalRoot.innerHTML.match(/data-action=/g)||[]).length===2,"Final has four issues and both shipment actions");
-for(const asset of [...finalRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(m=>m[1]))assert(readFileSync(asset).length>0,`Final artwork exists: ${asset}`);
+for(const asset of [...finalRoot.innerHTML.matchAll(/src="([^"]+)"/g)].map(m=>m[1]))assert(readFileSync(asset.split("?")[0]).length>0,`Final artwork exists: ${asset}`);
 assert(!MINIGAME_CLASSES.final.prototype.render.toString().includes("solution")&&!MINIGAME_CLASSES.final.prototype.render.toString().includes("!==actual"),"Final rendering never consults the solution or auto-highlights differences");
 finalButtons[0].dispatchEvent(new Event("click"));assert(finalGame.selected.has(finalData.options[0])&&finalButtons[0].attributes["aria-pressed"]==="true","Final issue click updates selection and ARIA");finalButtons[0].dispatchEvent(new Event("click"));assert(finalGame.selected.size===0&&finalButtons[0].attributes["aria-pressed"]==="false","Final second click deselects the issue");
 for(let mask=0;mask<16;mask++)for(const action of [null,"HOLD"]){
@@ -487,7 +487,7 @@ const truckRoot={classList:{add:()=>{},remove:()=>{}},get innerHTML(){return thi
 global.document={createElement:()=>truckNode(),body:truckBody,documentElement:{classList:{add:()=>{},remove:()=>{}}}};
 const renderedTruck=new MINIGAME_CLASSES.loading().init({root:truckRoot,data:snapshotA.loading,config:GAME_CONFIGS.find(c=>c.id==="loading"),remaining:()=>20,finish:()=>{truckFinishes++;},update:()=>{}});
 renderedTruck.render();assert(truckSlots.length===7&&renderedTruck.cards.size===7&&truckYard.children.length===7,"Truck renders exactly seven logical slots and seven persistent physical pallet buttons");
-for(const asset of [...truckRoot.innerHTML.matchAll(/src="([^"]+)"/g),...[...renderedTruck.cards.values()].flatMap(card=>[...card.innerHTML.matchAll(/src="([^"]+)"/g)])].map(match=>match[1]))assert(readFileSync(asset).length>0,`Truck artwork exists: ${asset}`);
+for(const asset of [...truckRoot.innerHTML.matchAll(/src="([^"]+)"/g),...[...renderedTruck.cards.values()].flatMap(card=>[...card.innerHTML.matchAll(/src="([^"]+)"/g)])].map(match=>match[1]))assert(readFileSync(asset.split("?")[0]).length>0,`Truck artwork exists: ${asset}`);
 assert(truckLock.disabled===true,"Truck lock starts disabled");truckLock.dispatchEvent(new Event("click"));assert(truckFinishes===0,"incomplete Truck cannot be submitted");
 const firstTruckId=snapshotA.loading.pallets[0].id,secondTruckId=snapshotA.loading.pallets[1].id,firstTruckCard=renderedTruck.cards.get(firstTruckId);
 firstTruckCard.dispatchEvent(new Event("click"));assert(renderedTruck.selected===firstTruckId&&firstTruckCard.attributes["aria-pressed"]==="true","Truck click selects the pallet without affecting its stop data");truckSlots[0].dispatchEvent(new Event("click"));assert(renderedTruck.slots[0]===firstTruckId&&truckSlots[0].children.includes(firstTruckCard)&&truckLock.disabled,"clicking an empty slot moves the same pallet node and keeps partial loading disabled");

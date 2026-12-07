@@ -1,3 +1,4 @@
+import {artUrl} from "./art-url.js?v=82";
 export const ASSET_PRIORITY=Object.freeze({LOW:0,MEDIUM:1,HIGH:2});
 
 /** One global priority queue and decoded-image cache for every loading caller. */
@@ -7,6 +8,7 @@ export class AssetLoader {
     this.cache=new Map();this.jobs=new Map();this.queue=[];this.activeJobs=new Set();this.sequence=0;
   }
   load(path,priority=ASSET_PRIORITY.HIGH){
+    path=artUrl(path);
     if(this.cache.has(path)){
       const job=this.jobs.get(path);
       if(job&&priority>job.priority){job.priority=priority;if(job.image)job.image.fetchPriority=priority===ASSET_PRIORITY.HIGH?"high":"auto";this.pump();}
