@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.TEST_ORIGIN||'http://127.0.0.1:8002/');
   await page.evaluate(async()=>{
-   window.qa=(await import('./game.js?v=83')).manager;
+   window.qa=(await import('./game.js?v=84')).manager;
    const tasks=await import('./tasks.js?v=80');window.configs=tasks.GAME_CONFIGS;window.make=tasks.buildCompetition;
    window.RNG=(await import('./rng.js?v=20')).SeededRandom;
   });
@@ -23,10 +23,36 @@ const {chromium}=require('playwright');
   assert.equal(await page.evaluate(()=>qa.state),'menu');
   assert.equal(await page.locator('#name-error').textContent(),'Select a department to begin.');
   const department=page.getByRole('combobox',{name:'Department'});
-  assert.equal(await department.evaluate(node=>document.activeElement===node&&node.required),true);
-  assert.deepEqual(await department.locator('option').evaluateAll(options=>options.slice(1).map(o=>o.value)),
+  assert(await department.evaluate(node=>document.activeElement===node&&node.getAttribute('aria-required')==='true'));
+  await department.press('ArrowDown');
+  const choices=page.getByRole('listbox',{name:'Department'});
+  assert.deepEqual(await choices.getByRole('option').allTextContents(),
     ['Essity Outbound','Essity Inbound','Essity VAS','ResMed Outbound','ResMed Inbound','ResMed VAS','IVC','Office']);
-  await department.selectOption('Essity VAS');
+  await department.press('End');
+  assert.equal(await department.getAttribute('aria-activedescendant'),await choices.getByRole('option',{name:'Office'}).getAttribute('id'));
+  await department.press('Escape');
+  assert.equal(await choices.isVisible(),false);
+  assert.equal(await page.locator('#department-value').inputValue(),'');
+
+  await department.hover();
+  assert.match(await department.evaluate(node=>getComputedStyle(node).cursor),/clicker-hover[.]png/);
+  await department.click();
+  const choice=choices.getByRole('option',{name:'Essity VAS',exact:true});
+  await choice.hover();
+  assert.match(await choice.evaluate(node=>getComputedStyle(node).cursor),/clicker-hover[.]png/);
+  await page.mouse.down();
+  assert.match(await choice.evaluate(node=>getComputedStyle(node).cursor),/clicker-click[.]png/);
+  await page.mouse.up();
+  assert.equal(await department.textContent(),'Essity VAS');
+  assert.equal(await choices.isVisible(),false);
+
+  await department.press('ArrowDown');
+  await department.press('ArrowDown');
+  await department.press('Enter');
+  assert.equal(await page.locator('#department-value').inputValue(),'ResMed Outbound');
+  await department.press('ArrowUp');
+  await department.press('ArrowUp');
+  await department.press('Enter');
   await page.locator('#start-form').evaluate(n=>n.requestSubmit());
   assert.deepEqual(await page.evaluate(()=>[qa.playerName,qa.playerEmail,qa.playerDepartment,qa.state]),['Alex','alex@example.com','Essity VAS','briefing']);
   const fits=async label=>{

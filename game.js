@@ -21,6 +21,78 @@ const DEPARTMENTS = Object.freeze([
 
 const $=(selector,root=document)=>root.querySelector(selector);
 const esc=value=>String(value).replace(/[&<>'"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char]));
+function bindDepartmentPicker(trigger, input, list, error) {
+  const options = [...list.querySelectorAll('button')];
+  let activeIndex = 0;
+
+  const highlight = index => {
+    options[activeIndex].removeAttribute('data-active');
+    activeIndex = Math.max(0, Math.min(options.length - 1, index));
+    const option = options[activeIndex];
+    option.setAttribute('data-active', '');
+    trigger.setAttribute('aria-activedescendant', option.id);
+    option.scrollIntoView({block: 'nearest'});
+  };
+
+  const open = fallbackIndex => {
+    list.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    const selected = options.findIndex(option => option.value === input.value);
+    highlight(selected < 0 ? fallbackIndex : selected);
+  };
+
+  const close = () => {
+    list.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.removeAttribute('aria-activedescendant');
+  };
+
+  const choose = option => {
+    input.value = option.value;
+    trigger.textContent = option.textContent;
+    trigger.removeAttribute('data-placeholder');
+    if(trigger.hasAttribute('aria-invalid'))error.textContent = '';
+    trigger.removeAttribute('aria-invalid');
+    options.forEach(item => item.setAttribute('aria-selected', String(item === option)));
+    close();
+    trigger.focus({preventScroll: true});
+  };
+
+  trigger.onclick = () => {
+    if(list.hidden){
+      trigger.focus({preventScroll: true});
+      open(0);
+    }else close();
+  };
+  trigger.onblur = close;
+  // Keep keyboard focus on the combobox while clicking an option.
+  list.onmousedown = event => {
+    if(event.target.closest('button'))event.preventDefault();
+  };
+  list.onclick = event => {
+    const option = event.target.closest('button');
+    if(option)choose(option);
+  };
+  trigger.onkeydown = event => {
+    const {key} = event;
+    if(key === 'ArrowDown' || key === 'ArrowUp'){
+      event.preventDefault();
+      const direction = key === 'ArrowDown' ? 1 : -1;
+      if(list.hidden)open(direction === 1 ? 0 : options.length - 1);
+      else highlight(activeIndex + direction);
+    }else if(!list.hidden && (key === 'Home' || key === 'End')){
+      event.preventDefault();
+      highlight(key === 'Home' ? 0 : options.length - 1);
+    }else if(!list.hidden && (key === 'Enter' || key === ' ')){
+      event.preventDefault();
+      choose(options[activeIndex]);
+    }else if(!list.hidden && key === 'Escape'){
+      event.preventDefault();
+      close();
+    }
+  };
+}
+
 // Only native image drags are cancelled; inputs and custom pointer gestures stay native.
 document.addEventListener("dragstart",event=>{
   if(event.target.closest?.("#app img,#modal img,.drag-ghost")&&!event.target.closest('[contenteditable]:not([contenteditable="false"])'))event.preventDefault();
@@ -99,11 +171,12 @@ export class CompetitionManager {
               <input id="player-email" name="competition-contact" type="email" maxlength="254" placeholder="Enter your email..." autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" required aria-describedby="name-error">
             </div>
             <div class="menu-input-wrap menu-department-wrap">
-              <label class="visually-hidden" for="player-department">Department</label>
-              <select id="player-department" name="department" required aria-describedby="name-error">
-                <option value="" selected disabled>Select department (required)</option>
-                ${DEPARTMENTS.map(department=>`<option value="${department}">${department}</option>`).join("")}
-              </select>
+              <label id="department-label" class="visually-hidden" for="player-department">Department</label>
+              <button id="player-department" class="menu-department-trigger" type="button" role="combobox" aria-labelledby="department-label" aria-controls="department-options" aria-expanded="false" aria-required="true" aria-describedby="name-error" data-placeholder>Select department (required)</button>
+              <input id="department-value" type="hidden" name="department">
+              <div id="department-options" class="menu-department-options" role="listbox" aria-labelledby="department-label" hidden>
+                ${DEPARTMENTS.map((department,index)=>`<button id="department-option-${index}" type="button" role="option" aria-selected="false" tabindex="-1" value="${department}">${department}</button>`).join("")}
+              </div>
             </div>
             <div class="menu-error" id="name-error" aria-live="polite"></div>
             <button class="menu-start" type="submit"><i aria-hidden="true"></i><span>START GAME</span></button>
@@ -113,13 +186,16 @@ export class CompetitionManager {
       </section>`;
     if(protocol?.available===false)this.root.querySelector('.menu-details').textContent='PRACTICE MODE · LOCAL RESULTS ONLY';
 
+    const departmentTrigger=$("#player-department"), departmentValue=$("#department-value");
+    bindDepartmentPicker(departmentTrigger,departmentValue,$("#department-options"),$("#name-error"));
+
     $("#start-form").onsubmit=event=>{
       event.preventDefault();
       if(this.state!=="menu")return;
-      const nameInput=$("#player-name"),emailInput=$("#player-email"),departmentInput=$("#player-department"),error=$("#name-error");
+      const nameInput=$("#player-name"),emailInput=$("#player-email"),error=$("#name-error");
       const name=nameInput.value.trim().replace(/\s+/g," ");
       const email=emailInput.value.trim();
-      const department=departmentInput.value;
+      const department=departmentValue.value;
       emailInput.value=email;
       if(!name){
         error.textContent="Enter a participant name to begin.";
@@ -131,7 +207,8 @@ export class CompetitionManager {
       }
       if(!DEPARTMENTS.includes(department)){
         error.textContent="Select a department to begin.";
-        return departmentInput.focus();
+        departmentTrigger.setAttribute("aria-invalid","true");
+        return departmentTrigger.focus();
       }
       error.textContent="";
       this.playerName=name;
@@ -301,7 +378,7 @@ function fitLeaderboardRows(){
   if(scroll.scrollHeight>scroll.clientHeight&&rowHeight){const rows=Math.max(1,Math.floor((scroll.clientHeight-header)/rowHeight)),style=getComputedStyle(scroll);scroll.style.flexBasis=`${header+rows*rowHeight+parseFloat(style.borderTopWidth)+parseFloat(style.borderBottomWidth)}px`;}
 }
 window.addEventListener("resize",()=>{if(modal.open&&modal.classList.contains("leaderboard-modal"))requestAnimationFrame(fitLeaderboardRows);});
-function showLeaderboard(current="",refresh=true){if(refresh&&manager.state==="results")manager.armReturnTimer(120000);modal.dataset.currentRun=current;if(refresh)void leaderboard.store.sync();manager.loader.preload(COMMON_ASSETS.filter(path=>path.includes("/leaderboard/")),()=>{},{priority:ASSET_PRIORITY.HIGH}).catch(()=>{});const rows=leaderboard.getLeaderboard();modal.classList.add("leaderboard-modal");$("#modal-kicker").textContent="";modalContent.innerHTML=`<section class="leaderboard-panel"><header class="leaderboard-title"><h2 id="modal-title"><span>CHRISTMAS</span> ${leaderboard.store.online===true?'COMPETITION RESULTS':'LOCAL PRACTICE RESULTS'}</h2></header><div class="record-banner"><img draggable="false" src="assets/leaderboard/trophy.webp" alt=""><div><strong>COMPETITION RECORD</strong></div><b>${rows[0]?.score??0}</b></div>${rows.length?`<div class="leaderboard-scroll"><table class="leaderboard"><thead><tr><th>RANK</th><th>PLAYER</th><th>SCORE</th><th>ACCURACY</th><th>DATE &amp; TIME</th></tr></thead><tbody>${rows.map((row,index)=>`<tr class="${index<3?`podium podium-${index+1}`:""} ${row.id===current?"current":""}"><td>${index<3?`<img draggable="false" src="assets/leaderboard/medal-${index+1}.webp" alt="${index+1}${index===0?"st":index===1?"nd":"rd"} place">`:index+1}</td><td>${esc(row.name)}</td><td>${row.score}</td><td>${row.accuracy}%</td><td><time datetime="${esc(row.timestamp)}">${new Date(row.timestamp).toLocaleString("en-GB",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"})}</time></td></tr>`).join("")}</tbody></table></div>`:'<div class="leaderboard-empty">NO COMPLETED RUNS</div>'}</section>`;modal.showModal();fitLeaderboardRows();}
+function showLeaderboard(current="",refresh=true){if(refresh&&manager.state==="results")manager.armReturnTimer(120000);modal.dataset.currentRun=current;if(refresh)void leaderboard.store.sync();manager.loader.preload(COMMON_ASSETS.filter(path=>path.includes("/leaderboard/")),()=>{},{priority:ASSET_PRIORITY.HIGH}).catch(()=>{});const rows=leaderboard.getLeaderboard();modal.classList.add("leaderboard-modal");$("#modal-kicker").textContent="";modalContent.innerHTML=`<section class="leaderboard-panel"><header class="leaderboard-title"><h2 id="modal-title"><span>CHRISTMAS</span> ${leaderboard.store.online===true?'COMPETITION RESULTS':'LOCAL PRACTICE RESULTS'}</h2></header><div class="record-banner"><img draggable="false" src="assets/leaderboard/trophy.webp" alt=""><div><strong>COMPETITION RECORD</strong></div><b>${rows[0]?.score??0}</b></div>${rows.length?`<div class="leaderboard-scroll"><table class="leaderboard"><thead><tr><th>RANK</th><th>PLAYER</th><th>SCORE</th><th>DEPARTMENT</th><th>ACCURACY</th><th>DATE &amp; TIME</th></tr></thead><tbody>${rows.map((row,index)=>`<tr class="${index<3?`podium podium-${index+1}`:""} ${row.id===current?"current":""}"><td>${index<3?`<img draggable="false" src="assets/leaderboard/medal-${index+1}.webp" alt="${index+1}${index===0?"st":index===1?"nd":"rd"} place">`:index+1}</td><td>${esc(row.name)}${row.department?`<small class="leaderboard-department-mobile">${esc(row.department)}</small>`:""}</td><td>${row.score}</td><td class="leaderboard-department">${esc(row.department||"—")}</td><td>${row.accuracy}%</td><td><time datetime="${esc(row.timestamp)}">${new Date(row.timestamp).toLocaleString("en-GB",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"})}</time></td></tr>`).join("")}</tbody></table></div>`:'<div class="leaderboard-empty">NO COMPLETED RUNS</div>'}</section>`;modal.showModal();fitLeaderboardRows();}
 function downloadCsv(){const blob=new Blob([leaderboardCsv(leaderboard.getLeaderboard())],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="ceva-christmas-leaderboard.csv";link.click();URL.revokeObjectURL(url);}
 $("#modal-close").onclick=()=>modal.close();
 installEditingCursor();

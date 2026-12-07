@@ -8,7 +8,7 @@ body #app,body.menu-active #app{width:100%;height:100dvh;min-height:100svh;max-w
 #app .menu-details{font-size:10px;letter-spacing:.09em;margin-top:14px}
 #app .menu-form{width:100%;max-width:none;margin-top:24px}
 #app .menu-input-wrap{height:56px;margin-bottom:12px}#app .menu-input-wrap input{font-size:17px;padding:0 48px}
-#app .menu-department-wrap select{font-size:17px}
+#app .menu-department-trigger{font-size:17px}
 #app .menu-input-wrap>span{left:25px;top:12px}#app .menu-email-icon{left:12px;top:16px;width:26px}
 #app .menu-error{height:auto;min-height:24px;font-size:12px}
 #app .menu-start{width:94%;height:62px;min-height:0;font-size:23px;gap:18px}
@@ -100,7 +100,9 @@ dialog.leaderboard-modal{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)
 .leaderboard-modal .leaderboard th:first-child{width:44px}.leaderboard-modal .leaderboard th:nth-child(2){width:auto}.leaderboard-modal .leaderboard th:nth-child(3){width:70px}
 .leaderboard-modal .leaderboard th{height:40px;padding:8px 6px;font-size:10px;letter-spacing:0;white-space:normal}
 .leaderboard-modal .leaderboard td{height:56px;padding:8px 6px;font-size:13px;line-height:1.3}
-.leaderboard-modal .leaderboard td:nth-child(2){white-space:normal;overflow-wrap:anywhere}.leaderboard-modal .leaderboard td:nth-child(3){font-size:16px;text-align:center;border-radius:0 7px 7px 0}
+.leaderboard-modal .leaderboard td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+.leaderboard-department-mobile{display:block;color:#a8c6df;font-size:10px;font-weight:600;line-height:1.3;margin-top:3px}
+.leaderboard-modal .leaderboard td:nth-child(3){font-size:16px;text-align:center;border-radius:0 7px 7px 0}
 .leaderboard-modal .leaderboard td img{width:30px;height:34px}.leaderboard-modal .leaderboard tr.current td:nth-child(3){border-right:3px solid #55b98a}
 .leaderboard-modal:after{opacity:.2}.leaderboard-modal .leaderboard-empty{padding:32px 12px;font-size:14px}
 
