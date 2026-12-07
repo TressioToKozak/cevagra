@@ -1,5 +1,18 @@
-let visitPromise,visitCheckedAt=0;
-export function ensureServerVisit(force=false){if(force)visitPromise=null;if(visitCheckedAt&&Date.now()-visitCheckedAt>60000)visitPromise=null;return visitPromise??=fetch(new URL('api/session',document.baseURI),{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',signal:AbortSignal.timeout(5000)}).then(r=>{if(!r.ok)throw Error('Session unavailable');visitCheckedAt=Date.now();return true;}).catch(error=>{visitPromise=null;throw error;});}
+let visitPromise,visitCheckedAt=0,pageViewId,pageViewAcknowledged=false;
+export function ensureServerVisit(force=false){
+ if(force||(visitCheckedAt&&Date.now()-visitCheckedAt>60000))visitPromise=null;
+ if(visitPromise)return visitPromise;
+ // Reuse the identifier for retries in this document. Reloading starts a new view.
+ pageViewId??=Array.from(crypto.getRandomValues(new Uint8Array(16)),byte=>byte.toString(16).padStart(2,'0')).join('');
+ const body=pageViewAcknowledged?{}:{pageViewId};
+ visitPromise=fetch(new URL('api/session',document.baseURI),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),keepalive:true,signal:AbortSignal.timeout(5000)}).then(response=>{
+  if(!response.ok)throw Error('Session unavailable');
+  pageViewAcknowledged=true;
+  visitCheckedAt=Date.now();
+  return true;
+ }).catch(error=>{visitPromise=null;throw error;});
+ return visitPromise;
+}
 // Browser feedback is local; the server alone verifies and publishes a ranked run.
 export async function createGameProtocol(){
  let available=null;try{const r=await fetch(new URL('api/game/capabilities',document.baseURI),{cache:'no-store',signal:AbortSignal.timeout(1500)});available=r.ok?(await r.json()).protocol===1:([404,405].includes(r.status)?false:null);}catch{}

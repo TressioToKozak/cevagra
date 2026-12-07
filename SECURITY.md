@@ -62,14 +62,15 @@ separate anti-bot/participant-verification policy.
 
 ## Statistics
 
-Visitor identifiers are generated and stored by the server, not accepted from
-the browser. Page reloads reuse the visitor cookie. The statistics endpoint
-accepts visibility state only; client IDs and play durations are rejected.
-Play time is credited from observed server time during active server stages,
+Session identifiers are generated and stored by the server. Page reloads reuse
+the visitor cookie and count as a new page view. The browser sends a random
+per-document token to the session endpoint so retrying the same request counts
+once. The statistics endpoint accepts visibility state only. Play time is
+credited from observed server time during active server stages,
 bounded by the stage deadline and fresh heartbeat intervals. Idle/hidden and
-long disconnected intervals are excluded. Heartbeat writes, new visitor
-creation and login attempts are throttled. Test mode does not submit official
-runs or activity statistics. Cookie-clearing/distributed bots remain subject
+long disconnected intervals are excluded. Heartbeat writes, new page views,
+visitor creation and login attempts are throttled. Test mode does not submit
+official runs or activity statistics. Cookie-clearing/distributed bots remain subject
 to the practical limitations of anonymous visit analytics.
 
 ## Hosting limitation

@@ -1,6 +1,6 @@
 import {artUrl} from "./art-url.js?v=82";
-import {createGameProtocol} from './game-protocol.js?v=83';
-import {createGameAnalytics} from './analytics.js?v=83';
+import {createGameProtocol} from './game-protocol.js?v=87';
+import {createGameAnalytics} from './analytics.js?v=87';
 import {startDailyBackups} from "./backup-store.js?v=43";
 import {installEditingCursor} from "./editing-cursor.js?v=74";
 import { CompetitionSettings, LeaderboardManager, SqlLeaderboardStore, leaderboardCsv, normalizeName } from "./storage.js?v=64";
