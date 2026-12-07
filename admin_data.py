@@ -7,6 +7,7 @@ import math
 from pathlib import Path
 import secrets
 import time
+from departments import DEPARTMENTS
 from excel_io import read_table, export_book, archive_data
 from game_sessions import APIError
 from stats_state import snapshot, replace as replace_statistics
@@ -26,7 +27,7 @@ def integer(value, maximum=10**12):
 def leaderboard_rows(table):
     if not table: raise ValueError('The workbook is empty.')
     headers=[str(x).strip().casefold() for x in table[0]]
-    aliases={'name':{'name','participant','participant name','nazwa','imię'},'email':{'email','e-mail'},'score':{'points','score','punkty'},'hidden':{'hidden'}}
+    aliases={'name':{'name','participant','participant name','nazwa','imię'},'email':{'email','e-mail'},'score':{'points','score','punkty'},'hidden':{'hidden'},'department':{'department','departament','dział'}}
     columns={key:next((i for i,h in enumerate(headers) if h in labels),None) for key,labels in aliases.items()}
     if any(columns[k] is None for k in ('name','email','score')): raise ValueError('Required columns: Name, Email, Points.')
     rows=[]
@@ -37,7 +38,12 @@ def leaderboard_rows(table):
         if not name or len(name)>100 or len(email)>254 or (email and '@' not in email): raise ValueError(f'Invalid name or email in row {index}.')
         hidden=str(val('hidden')).strip().casefold()
         if hidden not in {'','no','yes','false','true','0','1'}: raise ValueError(f'Invalid Hidden value in row {index}.')
-        rows.append({'id':'import-'+secrets.token_urlsafe(24),'name':name,'email':email,'normalizedName':' '.join(name.casefold().split()),'score':integer(val('score'),1000),'accuracy':0,'mistakes':0,'timestamp':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'hidden':hidden in {'yes','true','1'},'verification':'admin-import'})
+        department=str(val('department')).strip()
+        if department and department not in DEPARTMENTS: raise ValueError(f'Invalid Department value in row {index}.')
+        run = {'id':'import-'+secrets.token_urlsafe(24),'name':name,'email':email,'normalizedName':' '.join(name.casefold().split()),'score':integer(val('score'),1000),'accuracy':0,'mistakes':0,'timestamp':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'hidden':hidden in {'yes','true','1'},'verification':'admin-import'}
+        if department:
+            run['department'] = department
+        rows.append(run)
     if not rows: raise ValueError('The leaderboard must contain at least one participant.')
     return rows
 

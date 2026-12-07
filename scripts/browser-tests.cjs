@@ -9,14 +9,15 @@ const origin=process.env.TEST_ORIGIN||'http://127.0.0.1:8002';
   // Explicit practice capability for static UI tests; network outages are covered by result-save.
     await page.route('**/api/game/capabilities',route=>route.fulfill({json:{protocol:0,verifiedScores:false}}));await page.route('**/api/session',route=>route.abort());
     await page.route('**/api/leaderboard', route => route.abort());await page.route('**/api/statistics',route=>route.fulfill({json:{saved:true}}));
-    page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});page.on('request',r=>{if(/\.(webp|png|svg)(\?|$)/.test(r.url()))requests.push(r.url());});
-  await page.goto(origin);await page.evaluate(async()=>{window.qa=(await import('./game.js?v=82')).manager;});
+    page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400)errors.push(`${r.status()} ${r.url()}`);});// Chromium fetches the favicon separately, even when its URL also identifies an in-game icon.
+  page.on('request',r=>{if(r.resourceType()==='image'&&/\.(webp|png|svg)(\?|$)/.test(r.url()))requests.push(r.url());});
+  await page.goto(origin);await page.evaluate(async()=>{window.qa=(await import('./game.js?v=83')).manager;});
   assert.equal(await page.locator('#player-name').inputValue(),'');
   await page.clock.install();await page.clock.pauseAt(new Date(Date.now()+1000));
   const click=async selector=>page.locator(selector).evaluate(e=>e.click());
   const state=()=>page.evaluate(()=>qa.state);
   const waitState=async target=>{for(let i=0;i<400;i++){if(await state()===target)return;await page.waitForTimeout(40);await page.clock.runFor(32);}throw new Error(`Expected ${target}, got ${await state()}`);};
-  async function newRun(){await page.locator('#player-name').fill('Alex');await page.locator('#player-email').fill('qa@example.com');await page.locator('#start-form').evaluate(form=>form.requestSubmit());assert.equal(await state(),'briefing');assert.equal(await page.locator('#asset-progress,#asset-error').count(),0);assert(await page.evaluate(()=>qa.guard.closed));await waitState('briefing');return page.evaluate(()=>({id:qa.runId,seed:qa.runSeed,order:qa.gameConfigs.map(c=>c.id),tasks:qa.tasks}));}
+  async function newRun(){await page.locator('#player-name').fill('Alex');await page.locator('#player-email').fill('qa@example.com');await page.locator('#player-department').selectOption('ResMed Inbound');await page.locator('#start-form').evaluate(form=>form.requestSubmit());assert.equal(await state(),'briefing');assert.equal(await page.locator('#asset-progress,#asset-error').count(),0);assert(await page.evaluate(()=>qa.guard.closed));await waitState('briefing');return page.evaluate(()=>({id:qa.runId,seed:qa.runSeed,order:qa.gameConfigs.map(c=>c.id),tasks:qa.tasks}));}
   async function activate(){
    const index=await page.evaluate(()=>qa.index);assert.equal(await state(),'briefing');for(let retry=0;retry<600&&!await page.evaluate(()=>qa.stageReady);retry++){await page.waitForTimeout(40);await page.clock.runFor(32);}assert(await page.evaluate(()=>qa.stageReady));await page.clock.runFor(10000);assert.equal(await state(),'briefing');assert(await page.evaluate(()=>qa.guard.closed));
    await click('#ready-button');await page.evaluate(()=>qa.countdown(3,qa.flowSerial-1));assert.equal(await state(),'countdown');assert(await page.evaluate(()=>qa.guard.closed));
@@ -45,6 +46,6 @@ const origin=process.env.TEST_ORIGIN||'http://127.0.0.1:8002';
   const second=await newRun();assert.notEqual(first.id,second.id);assert.notEqual(first.seed,second.seed);assert.notDeepEqual(first.tasks,second.tasks);
   for(let i=0;i<9;i++){await activate();const duration=await page.evaluate(()=>qa.gameConfigs[qa.index].time);await page.clock.runFor(duration*1000+100);if(i<8){await page.clock.runFor(1600);await waitState('briefing');}}
   assert.equal(await state(),'results');const runs=await page.evaluate(()=>JSON.parse(localStorage.getItem('christmas-logistics-leaderboard-v1')).runs);assert.equal(runs.length,2);assert.equal(runs[0].name,runs[1].name);assert.notEqual(runs[0].id,runs[1].id);assert(runs.every(r=>r.runSeed&&r.timestamp));
-  assert.equal(new Set(requests).size,requests.length,'decoded assets are not fetched again between stages/runs');assert.deepEqual(errors,[]);console.log('Two complete competitions, perfect answers with Final time decay, all timeouts, unique seeds/IDs, duplicate names, leaderboard and clean console passed.');
+  const repeated=requests.filter((url,index)=>requests.indexOf(url)!==index);assert.deepEqual(repeated,[],'decoded assets are not fetched again between stages/runs');assert.deepEqual(errors,[]);console.log('Two complete competitions, perfect answers with Final time decay, all timeouts, unique seeds/IDs, duplicate names, leaderboard and clean console passed.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1);});

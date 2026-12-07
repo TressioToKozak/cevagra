@@ -18,6 +18,7 @@ from contextlib import contextmanager
 import verifier_pool
 
 from backups import BackupManager
+from departments import department_statistics
 from stats_state import snapshot as statistics_snapshot
 import admin_data
 from excel_io import MIME
@@ -212,9 +213,9 @@ class Handler(SimpleHTTPRequestHandler):
                     deleted = [row[0] for row in db.execute('SELECT id FROM deleted_runs')]
                     stats = statistics(db, rows) if route == '/api/panel/results' else None
                 if route == '/api/panel/results':
-                    self.reply(200, {'runs': rows, 'statistics': stats})
+                    self.reply(200, {'runs': rows, 'statistics': stats, 'departmentStatistics': department_statistics(rows)})
                 else:
-                    self.reply(200, {'runs': [{key: value for key, value in row.items() if key not in {'email', 'playerEmail', 'runSeed'}} for row in rows if row.get('verification') in {'server-v1', 'admin-import'} and not row.get('hidden', False)], 'deleted': deleted})
+                    self.reply(200, {'runs': [{key: value for key, value in row.items() if key not in {'email', 'playerEmail', 'runSeed', 'department'}} for row in rows if row.get('verification') in {'server-v1', 'admin-import'} and not row.get('hidden', False)], 'deleted': deleted})
             except sqlite3.Error:
                 self.reply(503, {'error': 'Database unavailable'})
             return

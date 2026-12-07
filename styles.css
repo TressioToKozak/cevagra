@@ -265,9 +265,9 @@ body.menu-active #app{height:100dvh;padding:0;overflow:hidden}
 .menu-details i{padding:0 .55em;color:#ec1730;font-style:normal}
 .menu-form{position:relative;width:100%;margin-top:5.1vh}
 .menu-input-wrap{position:relative;width:100%;height:8.1vh;min-height:54px;max-height:88px}
-.menu-input-wrap input{width:100%;height:100%;padding:0 4.7vw;border:2px solid #3983ae;border-radius:12px;outline:none;background:linear-gradient(180deg,#071a30b8,#06162aca);box-shadow:inset 0 0 18px #03101f99,0 2px 7px #0007;color:#fff;font-size:clamp(17px,1.55vw,30px);letter-spacing:.01em;transition:border-color .12s,box-shadow .12s}
+.menu-input-wrap :is(input,select){width:100%;height:100%;padding:0 4.7vw;border:2px solid #3983ae;border-radius:12px;outline:none;background:linear-gradient(180deg,#071a30b8,#06162aca);box-shadow:inset 0 0 18px #03101f99,0 2px 7px #0007;color:#fff;font-size:clamp(17px,1.55vw,30px);letter-spacing:.01em;transition:border-color .12s,box-shadow .12s}
 .menu-input-wrap input::placeholder{color:#7789a4;opacity:1}
-.menu-input-wrap input:focus{border-color:#72b8df;box-shadow:0 0 0 3px #3997cb30,inset 0 0 18px #03101f99}
+.menu-input-wrap :is(input,select):focus{border-color:#72b8df;box-shadow:0 0 0 3px #3997cb30,inset 0 0 18px #03101f99}
 .menu-input-wrap>span{position:absolute;z-index:2;left:2.6vw;top:31%;width:1.05vw;height:1.05vw;min-width:14px;min-height:14px;border:3px solid #6486aa;border-radius:50%;transform:translateX(-50%);pointer-events:none}
 .menu-input-wrap>span:after{content:"";position:absolute;left:50%;top:118%;width:1.7vw;height:.75vw;min-width:23px;min-height:10px;border:3px solid #6486aa;border-top-left-radius:18px;border-top-right-radius:18px;transform:translateX(-50%)}
 .menu-error{height:3vh;min-height:21px;padding-top:.55vh;color:#ff9ca6;font-size:clamp(11px,.85vw,16px);text-align:left}
@@ -781,7 +781,7 @@ body.results-active #app{overflow:hidden}
 /* Fixed icon geometry keeps it separate from text on wide displays. */
 #app .menu-input-wrap>span{left:28px;top:18px;width:14px;height:14px;min-width:0;min-height:0;transform:translateX(-50%)}
 #app .menu-input-wrap>span:after{top:110%;width:24px;height:13px;min-width:0;min-height:0}
-#app .menu-input-wrap input{background:#071a30;color:#fff;color-scheme:dark}
+#app .menu-input-wrap :is(input,select){background:#071a30;color:#fff;color-scheme:dark}
 #app .menu-input-wrap input:autofill{box-shadow:inset 0 0 0 1000px #071a30;-webkit-text-fill-color:#fff;caret-color:#ffd779}
 #app .menu-input-wrap input:-webkit-autofill{box-shadow:inset 0 0 0 1000px #071a30;-webkit-text-fill-color:#fff;caret-color:#ffd779}
 
@@ -825,6 +825,9 @@ body.results-active #app{overflow:hidden}
 /* Compact menu controls, centered below the existing title. */
 #app .menu-form{width:80%;max-width:480px;margin-left:auto;margin-right:auto}
 #app .menu-email-wrap input{padding:0 55px}
+#app .menu-department-wrap select{padding:0 20px;font-size:23px;cursor:var(--cursor-click)}
+#app .menu-department-wrap select:invalid{color:#8eabc8}
+#app .menu-department-wrap select option{background:#071a30;color:#fff}
 #app .menu-email-icon{position:absolute;z-index:2;left:14px;top:22px;width:28px;height:24px;color:#6486aa;pointer-events:none}
 #app .menu-leaderboard{width:74%}
 /* Passive looping tutorial; it never blocks readiness or starts a game timer. */

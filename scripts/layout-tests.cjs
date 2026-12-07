@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(process.env.TEST_ORIGIN||'http://127.0.0.1:8002/');
   await page.evaluate(async()=>{
-   window.qa=(await import('./game.js?v=82')).manager;
+   window.qa=(await import('./game.js?v=83')).manager;
    const tasks=await import('./tasks.js?v=80');window.configs=tasks.GAME_CONFIGS;window.make=tasks.buildCompetition;
    window.RNG=(await import('./rng.js?v=20')).SeededRandom;
   });
@@ -20,10 +20,18 @@ const {chromium}=require('playwright');
   assert(await page.evaluate(()=>{const e=new MouseEvent('contextmenu',{bubbles:true,cancelable:true});document.querySelector('#player-name').dispatchEvent(e);return e.defaultPrevented;}));
   await page.locator('#player-email').fill('alex@example.com');
   await page.locator('#start-form').evaluate(n=>n.requestSubmit());
-  assert.deepEqual(await page.evaluate(()=>[qa.playerName,qa.playerEmail,qa.state]),['Alex','alex@example.com','briefing']);
+  assert.equal(await page.evaluate(()=>qa.state),'menu');
+  assert.equal(await page.locator('#name-error').textContent(),'Select a department to begin.');
+  const department=page.getByRole('combobox',{name:'Department'});
+  assert.equal(await department.evaluate(node=>document.activeElement===node&&node.required),true);
+  assert.deepEqual(await department.locator('option').evaluateAll(options=>options.slice(1).map(o=>o.value)),
+    ['Essity Outbound','Essity Inbound','Essity VAS','ResMed Outbound','ResMed Inbound','ResMed VAS','IVC','Office']);
+  await department.selectOption('Essity VAS');
+  await page.locator('#start-form').evaluate(n=>n.requestSubmit());
+  assert.deepEqual(await page.evaluate(()=>[qa.playerName,qa.playerEmail,qa.playerDepartment,qa.state]),['Alex','alex@example.com','Essity VAS','briefing']);
   const fits=async label=>{
    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-   const bad=await page.evaluate(()=>[...document.querySelectorAll('#app button,#app input,#app h1,#app .instruction-card,#app .results-game-card')].filter(n=>{
+   const bad=await page.evaluate(()=>[...document.querySelectorAll('#app button,#app input,#app select,#app h1,#app .instruction-card,#app .results-game-card')].filter(n=>{
     const r=n.getBoundingClientRect();return r.width&&r.height&&getComputedStyle(n).visibility!=='hidden'&&(r.top< -1||r.left< -1||r.right>innerWidth+1||r.bottom>innerHeight+1);
    }).map(n=>n.className||n.id));
    assert.deepEqual(bad,[],label);

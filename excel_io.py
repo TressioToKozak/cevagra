@@ -35,7 +35,13 @@ def table_book(headers, rows, kind, data):
 
 def export_book(kind, data):
     if kind == 'leaderboard':
-        return table_book(['Name','Email','Points','Hidden'], [[r.get('name',''),r.get('email',''),r.get('score',0),'Yes' if r.get('hidden') else 'No'] for r in data],kind,data)
+        headers = ['Name', 'Email', 'Points', 'Hidden', 'Department']
+        rows = [
+            [run.get('name', ''), run.get('email', ''), run.get('score', 0),
+             'Yes' if run.get('hidden') else 'No', run.get('department', '')]
+            for run in data
+        ]
+        return table_book(headers, rows, kind, data)
     return table_book(['Metric','Value','Email','Completed games'], [['Visits',data['visits']],['Play time (ms)',data['playMs']],['Completed games',data['games']],['Since',data.get('since','')]]+[['Player',p['name'],p['email'],p['count']] for p in data.get('players',[])],kind,data)
 
 
