@@ -7,9 +7,9 @@ def snapshot(db):
     row = db.execute("SELECT value FROM statistics_meta WHERE key='admin_baseline'").fetchone()
     base = json.loads(row[0]) if row else {}
     visits, play_ms, mobile_visits, desktop_visits = db.execute('''
-        SELECT COUNT(*), COALESCE(SUM(play_ms), 0),
-            COUNT(CASE WHEN device = 'mobile' THEN 1 END),
-            COUNT(CASE WHEN device = 'desktop' THEN 1 END)
+        SELECT COALESCE(SUM(counts_visit), 0), COALESCE(SUM(play_ms), 0),
+            COUNT(CASE WHEN counts_visit = 1 AND device = 'mobile' THEN 1 END),
+            COUNT(CASE WHEN counts_visit = 1 AND device = 'desktop' THEN 1 END)
         FROM statistics_visits
     ''').fetchone()
     games = db.execute('SELECT COUNT(*) FROM statistics_runs').fetchone()[0]

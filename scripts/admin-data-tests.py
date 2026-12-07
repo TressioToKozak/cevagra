@@ -82,8 +82,8 @@ class AdminDataTests(unittest.TestCase):
             db.execute("CREATE TABLE statistics_visits (id TEXT PRIMARY KEY, play_ms INTEGER NOT NULL DEFAULT 0)")
             db.execute("INSERT INTO statistics_visits VALUES ('legacy', 1234)")
         with closing(connect(path)) as db:
-            self.assertEqual(db.execute('SELECT id, play_ms, device FROM statistics_visits').fetchall(),
-                             [('legacy', 1234, 'unknown')])
+            self.assertEqual(db.execute('SELECT id, play_ms, device, counts_visit FROM statistics_visits').fetchall(),
+                             [('legacy', 1234, 'unknown', 1)])
             stats = statistics(db)
             self.assertEqual((stats['visits'], stats['playMs'], stats['mobileVisits'], stats['desktopVisits']),
                              (1, 1234, 0, 0))

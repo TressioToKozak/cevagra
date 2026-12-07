@@ -17,6 +17,7 @@ const ageStage=(db,id,seconds)=>execFileSync('python3',['-c',"import sqlite3,jso
  for(const proto of ['http','https']){const r=await fetch(secure.origin+'/api/panel/login',{method:'POST',headers:{'Content-Type':'application/json','X-Forwarded-Proto':proto},body:JSON.stringify({username:secure.username,password:secure.password})});assert.equal(r.status,200);assert(r.headers.get('set-cookie').includes('; Secure'));assert(r.headers.get('set-cookie').includes('HttpOnly; SameSite=Strict'));assert(r.headers.get('strict-transport-security').includes('31536000'));}
  const session=await post('/api/session',{});assert.equal(session.status,200);const cookie=session.headers.get('set-cookie').split(';')[0];assert.deepEqual(await session.json(),{session:true});
  assert.equal((await post('/api/session',{id:'chosen-by-client'},cookie)).status,400);
+ assert.equal((await post('/api/session',{pageViewId:'invalid'},cookie)).status,400);
  for(const value of [-1,1,31536000000])assert.equal((await post('/api/statistics',{id:'forged',playMs:value},cookie)).status,400);
  const initialVisits=query(f.db,'SELECT COUNT(*) FROM statistics_visits')[0][0];await post('/api/session',{},cookie);assert.equal(query(f.db,'SELECT COUNT(*) FROM statistics_visits')[0][0],initialVisits,'Session retries cannot create visits');
  const participant={name:'Verified QA',email:'verified@example.com'};
