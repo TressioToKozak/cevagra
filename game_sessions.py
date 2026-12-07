@@ -88,7 +88,11 @@ def record_visit(db, visitor_id, headers):
         device = 'desktop'
     else:
         device = 'unknown'
-    db.execute('INSERT OR IGNORE INTO statistics_visits (id, device) VALUES (?, ?)', (visitor_id, device))
+    db.execute('''
+        INSERT INTO statistics_visits (id, device) VALUES (?, ?)
+        ON CONFLICT(id) DO UPDATE SET device = excluded.device
+        WHERE statistics_visits.device = 'unknown' AND excluded.device != 'unknown'
+    ''', (visitor_id, device))
 
 
 def credit(db, handler, owner, now, state=None):
